@@ -74,7 +74,7 @@ it('compiles the @cloakedEmail blade directive', function () {
     $compiled = Blade::compileString("@cloakedEmail('foo@bar.tld')");
 
     expect($compiled)->toContain('Orsal\\EmailCloak\\EmailCloak');
-    expect($compiled)->toContain("render('foo@bar.tld')");
+    expect($compiled)->toContain("renderOrText('foo@bar.tld')");
 });
 
 it('injects display:none decoy spans at balanced level', function () {
@@ -91,4 +91,59 @@ it('scrambles characters into ordered flex spans at paranoid level', function ()
     expect($html)
         ->toContain('email-cloak--scrambled')
         ->toMatch('/<span style="order:\d+">/');
+});
+
+it('does not expose the verbalised address when a label is provided', function () {
+    $html = app(EmailCloak::class)->render('contact@example.com', label: 'Contact us')->toHtml();
+
+    expect($html)
+        ->not->toContain('aria-label')
+        ->not->toContain('contact at example');
+});
+
+it('keeps the refused address out of the exception message', function () {
+    $message = '';
+
+    try {
+        app(EmailCloak::class)->render('user@localhost');
+    } catch (InvalidArgumentException $exception) {
+        $message = $exception->getMessage();
+    }
+
+    expect($message)
+        ->toContain('valid email address')
+        ->not->toContain('user@localhost');
+});
+
+it('renders a refused address as encoded text without a link', function (string $template) {
+    $html = Blade::render($template, ['email' => 'user@localhost']);
+
+    expect($html)
+        ->not->toContain('<a')
+        ->not->toContain('user@localhost');
+    expect(trim(html_entity_decode($html)))->toBe('user@localhost');
+})->with([
+    'directive' => '@cloakedEmail($email)',
+    'component' => '<x-email-cloak::cloaked-email :email="$email" />',
+]);
+
+it('escapes a refused address holding HTML', function () {
+    $html = Blade::render('@cloakedEmail($email)', ['email' => '<script>alert(1)</script>']);
+
+    expect($html)->not->toContain('<');
+});
+
+it('renders only the escaped label when the address is refused', function () {
+    $html = Blade::render('@cloakedEmail($email, null, $label)', [
+        'email' => 'user@localhost',
+        'label' => 'Write <us>',
+    ]);
+
+    expect(trim($html))->toBe('Write &lt;us&gt;');
+});
+
+it('hides decoys whatever the configured css class', function () {
+    $css = (string) file_get_contents(__DIR__.'/../../resources/css/email-cloak.css');
+
+    expect($css)->toMatch('/^\[data-cloak-decoy\] \{\s+display: none;/m');
 });

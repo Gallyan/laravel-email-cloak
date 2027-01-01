@@ -40,7 +40,7 @@ class EmailCloakServiceProvider extends ServiceProvider
     private function registerBladeDirective(): void
     {
         Blade::directive('cloakedEmail', function (string $expression): string {
-            return "<?php echo app(\\Orsal\\EmailCloak\\EmailCloak::class)->render({$expression}); ?>";
+            return "<?php echo app(\\Orsal\\EmailCloak\\EmailCloak::class)->renderOrText({$expression}); ?>";
         });
     }
 

@@ -13,7 +13,7 @@ return [
     |
     | - light     : decimal HTML entities + proxy route + verbalised aria-label
     | - balanced  : light + display:none decoy spans around the @
-    | - paranoid  : balanced + DOM order scrambled via flex `order` (copy KO)
+    | - paranoid  : light + DOM order scrambled via flex `order` (copy KO)
     |
     */
     'level' => env('EMAIL_CLOAK_LEVEL', 'balanced'),
@@ -92,7 +92,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Poison text injected in decoy spans (balanced/paranoid levels)
+    | Poison text injected in decoy spans (balanced level)
     |--------------------------------------------------------------------------
     |
     | Inserted between user and domain in <span style="display:none"> nodes.

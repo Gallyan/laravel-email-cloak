@@ -5,36 +5,33 @@ declare(strict_types=1);
 namespace Orsal\EmailCloak;
 
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
-use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Support\HtmlString;
 use InvalidArgumentException;
 use Orsal\EmailCloak\Support\EmailEncoder;
+use Orsal\EmailCloak\Support\MailtoToken;
 
 class EmailCloak
 {
     public function __construct(
         private readonly ConfigRepository $config,
-        private readonly Encrypter $encrypter,
+        private readonly MailtoToken $tokens,
         private readonly UrlGenerator $urls,
     ) {}
 
     /**
      * Render an obfuscated email link as HTML.
+     *
+     * @throws InvalidArgumentException when the address is not valid
      */
     public function render(string $email, ?string $level = null, ?string $label = null): HtmlString
     {
         if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new InvalidArgumentException("EmailCloak::render() expects a valid email address, got: {$email}");
+            throw new InvalidArgumentException('EmailCloak::render() expects a valid email address.');
         }
 
         $level = $level ?? $this->config->get('email-cloak.level', 'light');
         $cssClass = $this->config->get('email-cloak.css_class', 'email-cloak');
-        $aria = EmailEncoder::toAriaLabel(
-            $email,
-            $this->config->get('email-cloak.aria', [])
-        );
-
         $href = $this->buildProxyUrl($email);
         $visible = $this->buildVisibleContent($email, $level, $label);
 
@@ -42,10 +39,10 @@ class EmailCloak
         $cssClasses = $cssClass.($isScrambled ? ' email-cloak--scrambled' : '');
 
         $html = sprintf(
-            '<a href="%s" class="%s" aria-label="%s" rel="nofollow noopener">%s</a>',
+            '<a href="%s" class="%s"%s rel="nofollow noopener">%s</a>',
             e($href),
             e($cssClasses),
-            e($aria),
+            $label === null ? $this->buildAriaAttribute($email) : '',
             $visible
         );
 
@@ -53,16 +50,32 @@ class EmailCloak
     }
 
     /**
+     * Same as render(), but one bad stored address must not take a whole page
+     * down: it is shown as encoded text, without a link.
+     */
+    public function renderOrText(string $email, ?string $level = null, ?string $label = null): HtmlString
+    {
+        try {
+            return $this->render($email, $level, $label);
+        } catch (InvalidArgumentException) {
+            return new HtmlString($label === null ? EmailEncoder::toHtmlEntities($email) : e($label));
+        }
+    }
+
+    private function buildAriaAttribute(string $email): string
+    {
+        $aria = EmailEncoder::toAriaLabel($email, $this->config->get('email-cloak.aria', []));
+
+        return ' aria-label="'.e($aria).'"';
+    }
+
+    /**
      * Absolute proxy URL with an encrypted token (email + expiry).
      */
     private function buildProxyUrl(string $email): string
     {
-        $payload = [
-            'email' => $email,
-            'exp' => time() + (int) $this->config->get('email-cloak.ttl', 86400),
-        ];
-
-        $token = $this->encrypter->encrypt($payload);
+        $expiresAt = time() + (int) $this->config->get('email-cloak.ttl', 86400);
+        $token = $this->tokens->issue($email, $expiresAt);
         $prefix = (string) $this->config->get('email-cloak.route_prefix', '/m');
 
         return $this->urls->to($prefix).'?t='.rawurlencode($token);

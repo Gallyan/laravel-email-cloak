@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Facades\Crypt;
+use Orsal\EmailCloak\Support\MailtoToken;
 
 it('returns 429 once the per-IP rate limit is exceeded', function () {
     config()->set('email-cloak.rate_limit', 3);
 
-    $token = Crypt::encrypt(['email' => 'foo@bar.tld', 'exp' => time() + 3600]);
+    $token = app(MailtoToken::class)->issue('foo@bar.tld', time() + 3600);
     $url = '/m?t='.rawurlencode($token);
 
     for ($i = 0; $i < 3; $i++) {

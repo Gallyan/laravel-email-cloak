@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Orsal\EmailCloak\Http\Controllers;
 
-use Illuminate\Contracts\Encryption\DecryptException;
-use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Orsal\EmailCloak\Support\MailtoToken;
 
 class MailtoController
 {
-    public function __construct(private readonly Encrypter $encrypter) {}
+    public function __construct(private readonly MailtoToken $tokens) {}
 
     public function __invoke(Request $request): RedirectResponse
     {
@@ -21,17 +20,13 @@ class MailtoController
             abort(404);
         }
 
-        try {
-            $payload = $this->encrypter->decrypt($token);
-        } catch (DecryptException) {
+        $payload = $this->tokens->read($token);
+
+        if ($payload === null) {
             abort(404);
         }
 
-        if (! is_array($payload) || ! isset($payload['email'], $payload['exp'])) {
-            abort(404);
-        }
-
-        if ((int) $payload['exp'] < time()) {
+        if ($payload['exp'] < time()) {
             abort(410);
         }
 
@@ -40,7 +35,18 @@ class MailtoController
         }
 
         return redirect()
-            ->away('mailto:'.$payload['email'], 302)
+            ->away($this->mailtoUri($payload['email']), 302)
             ->withHeaders(['X-Robots-Tag' => 'noindex, nofollow']);
+    }
+
+    /**
+     * A valid address may hold `?`, `&` or `%`: encoded, they cannot add
+     * recipients or fields to the visitor's message.
+     */
+    private function mailtoUri(string $email): string
+    {
+        $at = (int) strrpos($email, '@');
+
+        return 'mailto:'.rawurlencode(substr($email, 0, $at)).'@'.rawurlencode(substr($email, $at + 1));
     }
 }

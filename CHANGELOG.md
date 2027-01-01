@@ -12,8 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Blade directive `@cloakedEmail($email, ?$level, ?$label)`.
 - Anonymous Blade component `<x-email-cloak::cloaked-email :email :level :label />`.
 - Three obfuscation levels: `light` (decimal HTML entities + proxy), `balanced` (default — adds `display:none` decoy spans around the `@`), `paranoid` (characters scrambled in DOM order, reordered visually via flex `order`).
-- Encrypted, stateless mailto proxy route (`/m?t={token}`) with TTL, per-IP rate limit (default 10/min), `X-Robots-Tag: noindex, nofollow` and server-side `FILTER_VALIDATE_EMAIL` check before redirect.
-- Verbalised `aria-label` (configurable map; defaults to English `at` / `dot` / `dash` / `underscore` / `plus`).
+- Encrypted, stateless mailto proxy route (`/m?t={token}`) with TTL, per-IP rate limit (default 10/min), `X-Robots-Tag: noindex, nofollow` and server-side `FILTER_VALIDATE_EMAIL` check before redirect. The token carries its purpose and is never unserialized; the address is percent-encoded in the `mailto:` URI.
+- Verbalised `aria-label` (configurable map; defaults to English `at` / `dot` / `dash` / `underscore` / `plus`), left out when a label is provided.
+- `renderOrText()`, used by the directive and the component: a refused address is shown as encoded text without a link instead of breaking the page.
 - Configurable proxy route: `route_enabled`, `route_prefix`, `route_name`, `route_middleware` — host application can disable the auto-registered route or stack additional middleware (CSRF, auth, custom guards).
 - Publishable config (`email-cloak-config`), CSS (`email-cloak-assets`) and views (`email-cloak-views`).
 - Test suite (Pest 4 / 5 + Orchestra Testbench): unit, feature and integration tests asserting that no literal email or `@` character is leaked at any level.

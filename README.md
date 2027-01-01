@@ -52,7 +52,7 @@ Then include the stylesheet in your layout:
 @cloakedEmail('contact@example.com')
 ```
 
-With a custom label (the address never appears in the rendered HTML):
+With a custom label (the address never appears in the rendered HTML, not even verbalised):
 
 ```blade
 @cloakedEmail('contact@example.com', 'light', 'Contact us')
@@ -71,16 +71,20 @@ public function show(EmailCloak $cloak)
 }
 ```
 
+`render()` throws an `InvalidArgumentException` when the address is not valid. The directive and the component do not: they show the address as encoded text, without a link, so that one bad stored value cannot break a whole page. Call `renderOrText()` to get the same behaviour from the service.
+
+Laravel's default `email` rule accepts addresses that this package refuses, such as `user@localhost`. Validate with `email:filter` to apply the same check.
+
 ## How it works
 
 | Layer | Effect |
 |---|---|
 | **Decimal HTML entities** | `contact@example.com` becomes `&#99;&#111;&#110;…` in the source. Naive regexes (`/[\w.]+@[\w.]+/`) don't match; the browser displays the text normally. |
-| **Encrypted proxy route** | `href` points to `/m?t={token}` instead of `mailto:`. The token is `Crypt::encrypt(['email' => …, 'exp' => …])` — opaque, stateless, expiring. |
+| **Encrypted proxy route** | `href` points to `/m?t={token}` instead of `mailto:`. The token is encrypted with your application key and marked with its purpose, so it cannot be reused elsewhere in your application — opaque, stateless, expiring. |
 | **Rate limit** | The proxy route is throttled per IP using Laravel's native RateLimiter (default 10/min — humans rarely click more than a few mailto links per minute, harvesters want far more). Raise it for high-traffic NAT environments. |
-| **Verbalised `aria-label`** | Screen readers announce "contact at example dot com". The literal address never appears in any attribute. |
+| **Verbalised `aria-label`** | Screen readers announce "contact at example dot com". The literal address never appears in any attribute, but a bot targeting this wording can rebuild it: pass a label to leave it out. |
 | **`X-Robots-Tag: noindex, nofollow`** | The proxy route is not indexable. |
-| **Server-side validation** | `filter_var(..., FILTER_VALIDATE_EMAIL)` and expiry check before any `mailto:` redirect. |
+| **Server-side validation** | `filter_var(..., FILTER_VALIDATE_EMAIL)` and expiry check before any `mailto:` redirect. The address is percent-encoded, so it cannot add recipients, a subject or a body. |
 
 ## Obfuscation levels
 

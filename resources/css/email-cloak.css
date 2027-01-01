@@ -15,7 +15,7 @@
 }
 
 /* Decoys hidden visually and excluded from copy-paste in most browsers. */
-.email-cloak [data-cloak-decoy] {
+[data-cloak-decoy] {
     display: none;
 }
 
