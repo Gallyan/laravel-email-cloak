@@ -29,13 +29,13 @@ it('encodes every character of the email as a decimal HTML entity', function () 
 });
 
 it('emits a verbalised aria-label instead of the raw address', function () {
-    $email = 'guillaume@orsal.net';
+    $email = 'jane@example.com';
 
     $html = app(EmailCloak::class)->render($email)->toHtml();
 
     expect($html)
-        ->toContain('aria-label="guillaume at orsal dot net"')
-        ->not->toContain('aria-label="guillaume@orsal.net"');
+        ->toContain('aria-label="jane at example dot com"')
+        ->not->toContain('aria-label="jane@example.com"');
 });
 
 it('points href to the configured proxy route with an opaque token', function () {
@@ -49,7 +49,7 @@ it('points href to the configured proxy route with an opaque token', function ()
 });
 
 it('uses a custom label when provided and still hides the address from the link', function () {
-    $email = 'support@perceptron-systems.com';
+    $email = 'support@example.com';
 
     $html = app(EmailCloak::class)->render($email, label: 'Contact us')->toHtml();
 
