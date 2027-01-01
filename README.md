@@ -5,19 +5,19 @@
 [![Latest Version](https://img.shields.io/packagist/v/orsal/laravel-email-cloak.svg?style=flat-square)](https://packagist.org/packages/orsal/laravel-email-cloak)
 [![License](https://img.shields.io/packagist/l/orsal/laravel-email-cloak.svg?style=flat-square)](LICENSE)
 
-Email address obfuscation for Laravel — **zero JavaScript**, encrypted `mailto:` proxy, designed for Core Web Vitals and accessibility.
+Email address obfuscation for Laravel, with **zero JavaScript** and an encrypted `mailto:` proxy.
 
-Displays an email address that is visible, selectable and clickable to visitors, while making automated extraction significantly more expensive for spam-harvesting bots.
+Your visitors can read, select and click the address. Bots that scan the HTML for addresses or `mailto:` links find neither.
 
 ## Why
 
-When a legal obligation (legal notices, GDPR, corporate contact) requires displaying an email address in clear text, every common solution has a downside:
+You sometimes have to display an email address in clear text, in a legal notice or a GDPR contact page. The usual ways to protect it have a cost:
 
-- **Image** → not selectable, not accessible, not indexable.
-- **JavaScript** → hurts Core Web Vitals and breaks in no-JS environments (AMP, some crawlers, low-power readers).
-- **Output-parsing middleware** → slows every response and makes rendering fragile.
+- **Image**: visitors cannot select it, and an `alt` text that helps screen readers also gives the address to bots.
+- **JavaScript**: adds weight to the page and shows nothing when scripts are disabled.
+- **Output-parsing middleware**: rewrites the HTML of each response, which slows it down and can break the markup.
 
-`laravel-email-cloak` makes an explicit trade-off: the address remains **readable, selectable and copyable** by humans, and we push scraper resistance as far as we can under that constraint.
+`laravel-email-cloak` encodes the address on the server, where you print it. By default the address stays **readable, selectable and copyable**, which limits how well it can resist bots (see [Limits](#limits)).
 
 ## Installation
 
@@ -25,7 +25,7 @@ When a legal obligation (legal notices, GDPR, corporate contact) requires displa
 composer require orsal/laravel-email-cloak
 ```
 
-The service provider is auto-discovered.
+Laravel discovers the service provider on its own.
 
 Publish the configuration and the CSS:
 
@@ -41,8 +41,8 @@ Then include the stylesheet in your layout:
 ```
 
 > **⚠ The CSS is required for the `balanced` (default) and `paranoid` levels.**
-> Without it, `balanced` reveals the `NOSPAM-REMOVE-THIS` decoy spans on screen, and `paranoid` displays characters in the randomised DOM order — both unreadable for users.
-> The `light` level is the only one that works without the stylesheet (you can then skip `--tag=email-cloak-assets`).
+> Without it, `balanced` shows the `NOSPAM-REMOVE-THIS` decoys on screen and `paranoid` shows the characters in random order.
+> If you only use `light`, you can skip the stylesheet and `--tag=email-cloak-assets`.
 
 ## Usage
 
@@ -58,6 +58,14 @@ With a custom label (the address never appears in the rendered HTML, not even ve
 @cloakedEmail('contact@example.com', 'light', 'Contact us')
 ```
 
+### Blade component
+
+```blade
+<x-email-cloak::cloaked-email email="contact@example.com" />
+
+<x-email-cloak::cloaked-email :email="$user->email" level="light" label="Contact us" />
+```
+
 ### Injectable service
 
 ```php
@@ -71,7 +79,7 @@ public function show(EmailCloak $cloak)
 }
 ```
 
-`render()` throws an `InvalidArgumentException` when the address is not valid. The directive and the component do not: they show the address as encoded text, without a link, so that one bad stored value cannot break a whole page. Call `renderOrText()` to get the same behaviour from the service.
+`render()` throws an `InvalidArgumentException` when the address is not valid. The directive and the component show it as encoded text without a link instead, so one bad stored value cannot break a whole page. Call `renderOrText()` to get the same behaviour from the service.
 
 Laravel's default `email` rule accepts addresses that this package refuses, such as `user@localhost`. Validate with `email:filter` to apply the same check.
 
@@ -79,22 +87,22 @@ Laravel's default `email` rule accepts addresses that this package refuses, such
 
 | Layer | Effect |
 |---|---|
-| **Decimal HTML entities** | `contact@example.com` becomes `&#99;&#111;&#110;…` in the source. Naive regexes (`/[\w.]+@[\w.]+/`) don't match; the browser displays the text normally. |
-| **Encrypted proxy route** | `href` points to `/m?t={token}` instead of `mailto:`. The token is encrypted with your application key and marked with its purpose, so it cannot be reused elsewhere in your application — opaque, stateless, expiring. |
-| **Rate limit** | The proxy route is throttled per IP using Laravel's native RateLimiter (default 10/min — humans rarely click more than a few mailto links per minute, harvesters want far more). Raise it for high-traffic NAT environments. |
-| **Verbalised `aria-label`** | Screen readers announce "contact at example dot com". The literal address never appears in any attribute, but a bot targeting this wording can rebuild it: pass a label to leave it out. |
-| **`X-Robots-Tag: noindex, nofollow`** | The proxy route is not indexable. |
-| **Server-side validation** | `filter_var(..., FILTER_VALIDATE_EMAIL)` and expiry check before any `mailto:` redirect. The address is percent-encoded, so it cannot add recipients, a subject or a body. |
+| **Decimal HTML entities** | `contact@example.com` becomes `&#99;&#111;&#110;…` in the source. A regex such as `/[\w.]+@[\w.]+/` finds nothing in it, and the browser displays the text as usual. |
+| **Encrypted proxy route** | `href` points to `/m?t={token}` instead of `mailto:`. The token is encrypted with your application key, expires after 24 hours by default and needs no database. It carries a purpose marker that the proxy checks. |
+| **Rate limit** | Laravel's RateLimiter caps the proxy route at 10 requests per minute and per IP by default. Raise it if many of your visitors share one IP. |
+| **Verbalised `aria-label`** | Screen readers announce "contact at example dot com". A bot that looks for this wording can rebuild the address. Pass a label to leave it out. |
+| **`X-Robots-Tag: noindex, nofollow`** | Asks search engines not to index the proxy route. |
+| **Server-side validation** | The proxy checks the address with `FILTER_VALIDATE_EMAIL` and the expiry date before it redirects. It percent-encodes the address, which therefore cannot add recipients, a subject or a body. |
 
 ## Obfuscation levels
 
-Configurable globally in `config/email-cloak.php`, or per call.
+Set the default level in `config/email-cloak.php`, or pass one per call.
 
 | Level | Selection | Copy | Bot resistance |
 |---|---|---|---|
-| `light` | ✅ | ✅ clean | Low — entities + proxy |
-| `balanced` *(default)* | ✅ | ✅ with decoys auto-stripped by most paste targets | Medium — entities + `display:none` poison spans around the `@` + proxy |
-| `paranoid` | ✅ | ❌ scrambled | High — characters in spans reordered via `flex order`; copy is unusable but human reading is correct |
+| `light` | ✅ | ✅ clean | Low: entities and proxy |
+| `balanced` *(default)* | ✅ | ✅ most browsers leave the decoys out | Medium: `light`, plus `display:none` decoys around the `@` |
+| `paranoid` | ✅ | ❌ scrambled | Higher: `light`, plus characters shuffled in the HTML and put back in order by CSS |
 
 Per-call override:
 
@@ -104,7 +112,7 @@ Per-call override:
 
 ## Configuration
 
-Available environment variables:
+Environment variables and their defaults:
 
 ```dotenv
 EMAIL_CLOAK_LEVEL=balanced
@@ -126,16 +134,11 @@ list of the route. Add yours (auth, custom guards) but keep
 For non-English sites, override the `aria` map in the published
 `config/email-cloak.php` (e.g. `' arobase '`, `' point '` for French).
 
-## Acknowledged limits
+## Limits
 
-This library does **not** claim to hide the address from bots that render the page like a browser (headless Chromium and similar). Under the constraint "visible + selectable + clickable" this is mathematically impossible.
+A bot that renders the page like a browser (headless Chromium, for example) can read the address, because your visitors can. So can a bot written to decode HTML entities or the `aria-label` wording.
 
-What it does deliver:
-
-- Blocks the overwhelming majority of HTTP scrapers that parse raw HTML without rendering the DOM.
-- Prevents direct `mailto:` harvesting from `href`.
-- Makes large-scale exploitation expensive (rate-limit, encrypted short-lived tokens, anti-indexation headers).
-- Stays accessible (ARIA, selectable, no JS dependency).
+The package targets the simpler scrapers, which search raw HTML for addresses and `mailto:` links. To keep the address out of the HTML altogether, pass a label: a bot then has to follow the rate-limited link to get it.
 
 ## Testing
 
@@ -144,7 +147,7 @@ composer install
 composer test
 ```
 
-The suite verifies, among other things, that **no literal occurrence** of the address, of `mailto:`, or of the `@` character appears in the rendered HTML at any level.
+The suite checks that the address does not appear in clear text in the rendered HTML.
 
 ## License
 
