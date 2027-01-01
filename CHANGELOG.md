@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2027-01-01
+
 ### Added
 
 - Blade directive `@cloakedEmail($email, ?$level, ?$label)`.
@@ -15,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Encrypted, stateless mailto proxy route (`/m?t={token}`) with TTL, per-IP rate limit (default 10/min), `X-Robots-Tag: noindex, nofollow` and server-side `FILTER_VALIDATE_EMAIL` check before redirect. The token carries its purpose and is never unserialized; the address is percent-encoded in the `mailto:` URI.
 - Verbalised `aria-label` (configurable map; defaults to English `at` / `dot` / `dash` / `underscore` / `plus`), left out when a label is provided.
 - `renderOrText()`, used by the directive and the component: a refused address is shown as encoded text without a link instead of breaking the page.
-- Configurable proxy route: `route_enabled`, `route_prefix`, `route_name`, `route_middleware` — host application can disable the auto-registered route or stack additional middleware (CSRF, auth, custom guards).
+- Configurable proxy route: `route_enabled`, `route_prefix`, `route_name`, `route_middleware` — host application can disable the auto-registered route or set its middleware list (auth, custom guards).
 - Publishable config (`email-cloak-config`), CSS (`email-cloak-assets`) and views (`email-cloak-views`).
 - Test suite (Pest 4 / 5 + Orchestra Testbench): unit, feature and integration tests asserting that no literal email or `@` character is leaked at any level.
 - CI matrix: PHP 8.4 / 8.5 × Laravel 12 / 13 and PHP 8.6 × Laravel 13, plus Pint and PHPStan (Larastan, level 8) jobs.

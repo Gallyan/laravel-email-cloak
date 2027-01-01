@@ -29,9 +29,9 @@ return [
     | Set `route_enabled` to false if your application registers the proxy
     | itself (e.g. behind authentication or under a custom controller).
     |
-    | `route_middleware` lets you stack additional middleware on top of the
-    | per-IP throttler — for instance to require a CSRF token or restrict to
-    | a specific guard.
+    | `route_middleware` is the full middleware list of the route. Add yours
+    | (an auth guard, for instance) but keep `throttle:email-cloak`: without
+    | it, the per-IP rate limit no longer applies.
     |
     */
     'route_enabled' => (bool) env('EMAIL_CLOAK_ROUTE_ENABLED', true),

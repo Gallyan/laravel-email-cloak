@@ -119,8 +119,9 @@ EMAIL_CLOAK_DECOY=NOSPAM-REMOVE-THIS
 
 Set `EMAIL_CLOAK_ROUTE_ENABLED=false` if your application registers the proxy
 itself (custom controller, authenticated guard, etc.). The published
-`config/email-cloak.php` also exposes `route_middleware` to stack additional
-middleware on top of the per-IP throttle (CSRF, auth, custom guards).
+`config/email-cloak.php` also exposes `route_middleware`, the full middleware
+list of the route. Add yours (auth, custom guards) but keep
+`throttle:email-cloak`: without it, the per-IP rate limit no longer applies.
 
 For non-English sites, override the `aria` map in the published
 `config/email-cloak.php` (e.g. `' arobase '`, `' point '` for French).
