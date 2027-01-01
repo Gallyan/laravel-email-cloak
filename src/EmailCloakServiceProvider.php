@@ -32,7 +32,7 @@ class EmailCloakServiceProvider extends ServiceProvider
     {
         RateLimiter::for('email-cloak', function (Request $request) {
             return Limit::perMinute(
-                (int) config('email-cloak.rate_limit', 30)
+                (int) config('email-cloak.rate_limit', 10)
             )->by($request->ip());
         });
     }

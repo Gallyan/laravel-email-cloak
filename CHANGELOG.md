@@ -16,5 +16,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Verbalised `aria-label` (configurable map; defaults to English `at` / `dot` / `dash` / `underscore` / `plus`).
 - Configurable proxy route: `route_enabled`, `route_prefix`, `route_name`, `route_middleware` — host application can disable the auto-registered route or stack additional middleware (CSRF, auth, custom guards).
 - Publishable config (`email-cloak-config`), CSS (`email-cloak-assets`) and views (`email-cloak-views`).
-- Test suite (Pest 4 + Orchestra Testbench): unit, feature and integration tests asserting that no literal email or `@` character is leaked at any level.
-- CI matrix: PHP 8.3 / 8.4 / 8.5 × Laravel 11 / 12 / 13, plus Pint and PHPStan (Larastan, level 8) jobs.
+- Test suite (Pest 4 / 5 + Orchestra Testbench): unit, feature and integration tests asserting that no literal email or `@` character is leaked at any level.
+- CI matrix: PHP 8.4 / 8.5 × Laravel 12 / 13 and PHP 8.6 × Laravel 13, plus Pint and PHPStan (Larastan, level 8) jobs.
