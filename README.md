@@ -146,6 +146,6 @@ composer test
 
 The suite verifies, among other things, that **no literal occurrence** of the address, of `mailto:`, or of the `@` character appears in the rendered HTML at any level.
 
-## Licence
+## License
 
-MIT
+The MIT License (MIT). See [LICENSE](LICENSE) for details.
