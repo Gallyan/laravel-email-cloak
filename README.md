@@ -1,9 +1,9 @@
 # laravel-email-cloak
 
-[![GitHub Workflow Status (main)](https://img.shields.io/github/actions/workflow/status/perceptron-systems/laravel-email-cloak/ci.yml?branch=main&style=flat-square)](https://github.com/perceptron-systems/laravel-email-cloak/actions/workflows/ci.yml)
-[![Total Downloads](https://img.shields.io/packagist/dt/perceptron-systems/laravel-email-cloak.svg?style=flat-square)](https://packagist.org/packages/perceptron-systems/laravel-email-cloak)
-[![Latest Version](https://img.shields.io/packagist/v/perceptron-systems/laravel-email-cloak.svg?style=flat-square)](https://packagist.org/packages/perceptron-systems/laravel-email-cloak)
-[![License](https://img.shields.io/packagist/l/perceptron-systems/laravel-email-cloak.svg?style=flat-square)](LICENSE)
+[![GitHub Workflow Status (main)](https://img.shields.io/github/actions/workflow/status/Gallyan/laravel-email-cloak/ci.yml?branch=main&style=flat-square)](https://github.com/Gallyan/laravel-email-cloak/actions/workflows/ci.yml)
+[![Total Downloads](https://img.shields.io/packagist/dt/orsal/laravel-email-cloak.svg?style=flat-square)](https://packagist.org/packages/orsal/laravel-email-cloak)
+[![Latest Version](https://img.shields.io/packagist/v/orsal/laravel-email-cloak.svg?style=flat-square)](https://packagist.org/packages/orsal/laravel-email-cloak)
+[![License](https://img.shields.io/packagist/l/orsal/laravel-email-cloak.svg?style=flat-square)](LICENSE)
 
 Email address obfuscation for Laravel — **zero JavaScript**, encrypted `mailto:` proxy, designed for Core Web Vitals and accessibility.
 
@@ -22,7 +22,7 @@ When a legal obligation (legal notices, GDPR, corporate contact) requires displa
 ## Installation
 
 ```bash
-composer require perceptron-systems/laravel-email-cloak
+composer require orsal/laravel-email-cloak
 ```
 
 The service provider is auto-discovered.

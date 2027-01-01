@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-01
+
+### Changed
+
+- Composer package renamed to `orsal/laravel-email-cloak`, repository moved to `Gallyan/laravel-email-cloak`.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added

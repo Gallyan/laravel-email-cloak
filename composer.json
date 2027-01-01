@@ -1,5 +1,5 @@
 {
-    "name": "perceptron-systems/laravel-email-cloak",
+    "name": "orsal/laravel-email-cloak",
     "description": "Email obfuscation for Laravel — zero JavaScript, encrypted mailto proxy, Core Web Vitals friendly.",
     "type": "library",
     "license": "MIT",
