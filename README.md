@@ -77,7 +77,7 @@ At each level, the link points to `/m?t={token}`. This route decrypts the token,
 | `route_prefix` | `EMAIL_CLOAK_ROUTE` | `/m` | Path of the route behind the links |
 | `ttl` | `EMAIL_CLOAK_TTL` | `86400` | Lifetime of a link, in seconds |
 | `rate_limit` | `EMAIL_CLOAK_RATE_LIMIT` | `10` | Clicks allowed per minute and per IP |
-| `aria` | | English | Words that screen readers announce for `@`, `.`, `-`, `_` and `+` |
+| `aria` | | English | Words that screen readers announce for `@`, `.`, `-`, `_` and `+`, at the `high` level |
 | `decoy` | | `NOSPAM-REMOVE-THIS` | Text of the decoys. Change it, because a bot can learn the default one |
 
 To set the last two, publish the config file:
@@ -90,7 +90,7 @@ php artisan vendor:publish --tag=email-cloak-config
 
 **Rate limit.** An IPv6 /64 network counts as one IP. Behind a load balancer or a CDN, configure Laravel's [trusted proxies](https://laravel.com/docs/requests#configuring-trusted-proxies), otherwise your visitors share one limit.
 
-**Languages.** Screen readers announce "contact at example dot com". Translate these words in `aria`, or where you set the locale:
+**Languages.** At the `high` level, screen readers announce "contact at example dot com". Translate these words in `aria`, or where you set the locale:
 
 ```php
 config(['email-cloak.aria' => ['@' => ' arobase ', '.' => ' point ']]);
@@ -98,9 +98,9 @@ config(['email-cloak.aria' => ['@' => ' arobase ', '.' => ' point ']]);
 
 ## Limits
 
-- A bot that renders the page like a browser, or decodes HTML entities or the `aria-label`, can read the address. With a label, it has to follow the rate-limited link.
+- A bot that renders the page like a browser, or decodes HTML entities (or the `aria-label` at the `high` level), can read the address. With a label, it has to follow the rate-limited link.
 - Do not use the package in emails or feeds: the decoys show and the links do not work there. Write a plain `mailto:` link.
-- Voice control may not find the link when a visitor says the address, because its accessible name differs from the text on screen ([WCAG 2.5.3](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)). A label avoids this.
+- At the `high` level, voice control may not find the link when a visitor says the address, because its accessible name differs from the text on screen ([WCAG 2.5.3](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)). A label avoids this.
 
 ## Testing
 

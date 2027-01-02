@@ -11,9 +11,10 @@ return [
     |
     | May be overridden per call: @cloakedEmail($email, 'high').
     |
-    | - low    : decimal HTML entities + proxy route + verbalised aria-label
+    | - low    : decimal HTML entities + proxy route
     | - medium : low + display:none decoy spans around the @
-    | - high   : low + DOM order scrambled via flex `order` (copy KO)
+    | - high   : low + DOM order scrambled via flex `order` (copy KO) +
+    |            verbalised aria-label
     |
     | An unknown level logs a warning and renders as `low`, which needs no
     | stylesheet.
@@ -58,12 +59,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Special character verbalisation for aria-label
+    | Special character verbalisation for aria-label (high level)
     |--------------------------------------------------------------------------
     |
-    | Read by screen readers. Avoids exposing the literal address to bots
-    | parsing the aria-label attribute. Override these for non-English
-    | speaking sites (e.g. " arobase ", " point " for French).
+    | Read by screen readers, which cannot use the shuffled characters. Avoids
+    | exposing the literal address to bots parsing the aria-label attribute.
+    | Override these for non-English speaking sites (e.g. " arobase ",
+    | " point " for French).
     |
     */
     'aria' => [

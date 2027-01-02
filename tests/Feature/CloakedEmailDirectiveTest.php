@@ -28,10 +28,16 @@ it('encodes every character of the email as a decimal HTML entity', function () 
         ->toContain('&#99;');
 });
 
-it('emits a verbalised aria-label instead of the raw address', function () {
+it('lets screen readers read the address itself when its characters are in order', function (string $level) {
+    $html = app(EmailCloak::class)->render('jane@example.com', $level)->toHtml();
+
+    expect($html)->not->toContain('aria-label');
+})->with(['low', 'medium', 'unknown']);
+
+it('emits a verbalised aria-label instead of the raw address at high level', function () {
     $email = 'jane@example.com';
 
-    $html = app(EmailCloak::class)->render($email)->toHtml();
+    $html = app(EmailCloak::class)->render($email, 'high')->toHtml();
 
     expect($html)
         ->toContain('aria-label="jane at example dot com"')

@@ -65,7 +65,7 @@ it('handles a custom French aria-label map without altering the address', functi
         '.' => ' point ',
     ]);
 
-    $html = app(EmailCloak::class)->render('contact@example.com')->toHtml();
+    $html = app(EmailCloak::class)->render('contact@example.com', 'high')->toHtml();
 
     expect($html)
         ->toContain('aria-label="contact arobase example point com"')

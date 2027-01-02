@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-02
+
 ### Added
 
 - An unknown level, such as a typo or a name from before 0.5.0, logs a warning. It still renders as `low`.
+
+### Changed
+
+- The `low` and `medium` levels no longer have an `aria-label`. Screen readers get the address itself, as on screen, and bots no longer find "contact at example dot com" in the HTML. The `aria` option applies to the `high` level only.
 
 ## [0.5.0] - 2027-01-02
 
@@ -123,7 +129,8 @@ After updating, run `php artisan vendor:publish --tag=email-cloak-assets --force
 - Test suite (Pest 4 / 5 + Orchestra Testbench): unit, feature and integration tests asserting that no literal email or `@` character is leaked at any level.
 - CI matrix: PHP 8.4 / 8.5 × Laravel 12 / 13 and PHP 8.6 × Laravel 13, plus Pint and PHPStan (Larastan, level 8) jobs.
 
-[Unreleased]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.3.0...v0.3.1

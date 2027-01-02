@@ -165,7 +165,7 @@ it('falls back to low, which needs no stylesheet, for an unknown level', functio
 it('never leaves the @ in the aria-label', function (array $map) {
     config()->set('email-cloak.aria', $map);
 
-    expect(cloak())->not->toContain('@');
+    expect(cloak(level: 'high'))->not->toContain('@');
 })->with([
     'empty map' => [[]],
     'map without the @' => [['.' => ' point ']],
@@ -185,7 +185,7 @@ it('keeps the address left to right, but not the label', function () {
 
 it('shows the address when the label is blank', function (string $label) {
     expect(cloak(level: 'low', label: $label))
-        ->toContain('aria-label="foo at bar dot tld"')
+        ->toContain('dir="ltr"')
         ->toContain('&#64;');
 })->with(['', ' ']);
 
@@ -213,7 +213,7 @@ it('adds the class of the call to the configured one', function () {
 it('does not replace characters inside an aria replacement', function () {
     config()->set('email-cloak.aria', ['@' => ' at-sign ', '-' => ' dash ']);
 
-    expect(cloak('a-b@bar.tld'))->toContain('aria-label="a dash b at-sign bar.tld"');
+    expect(cloak('a-b@bar.tld', 'high'))->toContain('aria-label="a dash b at-sign bar.tld"');
 });
 
 it('logs an unknown level once, without the address', function () {

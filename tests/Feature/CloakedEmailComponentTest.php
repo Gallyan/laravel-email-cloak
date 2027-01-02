@@ -15,7 +15,7 @@ it('renders the x-email-cloak::cloaked-email component without exposing the addr
     expect($html)
         ->not->toContain($email)
         ->not->toContain('mailto:')
-        ->toContain('aria-label="contact at example dot com"');
+        ->toContain('dir="ltr"');
 });
 
 it('forwards the level prop to the underlying renderer', function () {

@@ -48,10 +48,11 @@ class EmailCloak
         $cssClasses = 'email-cloak'.(blank($class) ? '' : " {$class}").($isScrambled ? ' email-cloak--scrambled' : '');
 
         $html = sprintf(
-            '<a href="%s" class="%s"%s rel="nofollow noopener">%s</a>',
+            '<a href="%s" class="%s"%s%s rel="nofollow noopener">%s</a>',
             e($href),
             e($cssClasses),
-            $label === null ? $this->buildAddressAttributes($email) : '',
+            $label === null ? ' dir="ltr"' : '',
+            $isScrambled ? $this->buildAriaAttribute($email) : '',
             $visible
         );
 
@@ -78,14 +79,14 @@ class EmailCloak
     }
 
     /**
-     * An address reads left to right, even on a right-to-left page. The `@` is
+     * Screen readers follow the HTML order, which is shuffled here. The `@` is
      * always verbalised, whatever the configured map.
      */
-    private function buildAddressAttributes(string $email): string
+    private function buildAriaAttribute(string $email): string
     {
         $map = $this->config->get('email-cloak.aria', []) + ['@' => ' at '];
 
-        return ' dir="ltr" aria-label="'.e(EmailEncoder::toAriaLabel($email, $map)).'"';
+        return ' aria-label="'.e(EmailEncoder::toAriaLabel($email, $map)).'"';
     }
 
     /**
