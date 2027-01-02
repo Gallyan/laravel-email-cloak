@@ -20,12 +20,17 @@ class EmailCloak
     ) {}
 
     /**
-     * Render an obfuscated email link as HTML.
+     * Render an obfuscated email link as HTML. The class is added to the
+     * configured one.
      *
      * @throws InvalidArgumentException when the address is not valid
      */
-    public function render(string $email, ?string $level = null, ?string $label = null): HtmlString
-    {
+    public function render(
+        string $email,
+        ?string $level = null,
+        ?string $label = null,
+        ?string $class = null,
+    ): HtmlString {
         if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException('EmailCloak::render() expects a valid email address.');
         }
@@ -37,7 +42,7 @@ class EmailCloak
         $visible = $this->buildVisibleContent($email, $level, $label);
 
         $isScrambled = $level === 'paranoid' && $label === null;
-        $cssClasses = $cssClass.($isScrambled ? ' email-cloak--scrambled' : '');
+        $cssClasses = $cssClass.(blank($class) ? '' : " {$class}").($isScrambled ? ' email-cloak--scrambled' : '');
 
         $html = sprintf(
             '<a href="%s" class="%s"%s rel="nofollow noopener">%s</a>',
@@ -54,12 +59,16 @@ class EmailCloak
      * Same as render(), but one bad stored address must not take a whole page
      * down: the label, or else the encoded address, is shown without a link.
      */
-    public function renderOrText(?string $email, ?string $level = null, ?string $label = null): HtmlString
-    {
+    public function renderOrText(
+        ?string $email,
+        ?string $level = null,
+        ?string $label = null,
+        ?string $class = null,
+    ): HtmlString {
         $email ??= '';
 
         try {
-            return $this->render($email, $level, $label);
+            return $this->render($email, $level, $label, $class);
         } catch (InvalidArgumentException) {
             return new HtmlString(blank($label) ? EmailEncoder::toHtmlEntities($email) : e($label));
         }

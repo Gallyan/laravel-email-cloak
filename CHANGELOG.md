@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-02
+
+If you published the views, compare them with the new component.
+
+### Added
+
+- The component uses its content as the label. It used to ignore it and show the address.
+- The component accepts a `class` attribute, added to the configured class. `render()`, `renderOrText()` and the directive take it as an optional fourth argument.
+
+### Changed
+
+- The rate limit counts an IPv6 /64 network as one visitor, instead of each of its addresses.
+
+### Fixed
+
+- An `aria` replacement is no longer altered by the next ones, for example `-` inside ` at-sign `.
+
+### Documentation
+
+- Voice control and the accessible name, commands for the code checks and the browser tests.
+
 ## [0.1.3] - 2027-01-02
 
 After updating, run `php artisan vendor:publish --tag=email-cloak-assets --force`: the stylesheet changed. If you published the views, compare them with the new component.
@@ -57,7 +78,8 @@ After updating, run `php artisan vendor:publish --tag=email-cloak-assets --force
 - Test suite (Pest 4 / 5 + Orchestra Testbench): unit, feature and integration tests asserting that no literal email or `@` character is leaked at any level.
 - CI matrix: PHP 8.4 / 8.5 × Laravel 12 / 13 and PHP 8.6 × Laravel 13, plus Pint and PHPStan (Larastan, level 8) jobs.
 
-[Unreleased]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Gallyan/laravel-email-cloak/releases/tag/v0.1.1

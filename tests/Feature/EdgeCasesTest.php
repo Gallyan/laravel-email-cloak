@@ -77,3 +77,12 @@ it('replaces invalid UTF-8 bytes without losing the rest of the address', functi
 
     expect(html_entity_decode($html))->toBe('caf?@b.com');
 });
+
+it('splits an address at its last @', function () {
+    $html = app(EmailCloak::class)->render('"a@b"@example.com', 'balanced')->toHtml();
+    preg_match('/href="([^"]+)"/', $html, $matches);
+
+    expect(html_entity_decode(strip_tags($html)))
+        ->toBe('"a@b"NOSPAM-REMOVE-THIS@NOSPAM-REMOVE-THISexample.com');
+    $this->get($matches[1])->assertRedirect('mailto:%22a%40b%22@example.com');
+});

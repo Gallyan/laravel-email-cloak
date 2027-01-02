@@ -66,11 +66,13 @@ Compare your published config and views with the new ones by hand. The [changelo
 @cloakedEmail('contact@example.com')
 ```
 
-With a custom label (the address never appears in the rendered HTML, not even verbalised):
+With a custom label as third argument (the address never appears in the rendered HTML, not even verbalised):
 
 ```blade
 @cloakedEmail('contact@example.com', 'light', 'Contact us')
 ```
+
+A fourth argument adds a CSS class to the link.
 
 ### Blade component
 
@@ -79,6 +81,14 @@ With a custom label (the address never appears in the rendered HTML, not even ve
 
 <x-email-cloak::cloaked-email :email="$user->email" level="light" label="Contact us" />
 ```
+
+You can also write the label as the content of the component, and add a class to the link:
+
+```blade
+<x-email-cloak::cloaked-email email="contact@example.com" class="btn">Contact us</x-email-cloak::cloaked-email>
+```
+
+The component keeps only the text of its content, without the tags, and ignores attributes other than `class`.
 
 The component leaves a space after the link. Use the directive when punctuation follows.
 
@@ -105,7 +115,7 @@ Laravel's default `email` rule accepts addresses that this package refuses, such
 |---|---|
 | **Decimal HTML entities** | `contact@example.com` becomes `&#99;&#111;&#110;…` in the source. A regex such as `/[\w.]+@[\w.]+/` finds nothing in it, and the browser displays the text as usual. |
 | **Encrypted proxy route** | `href` points to `/m?t={token}` instead of `mailto:`. The token is encrypted with your application key, expires after 24 hours by default and needs no database. It carries a purpose marker that the proxy checks. |
-| **Rate limit** | Laravel's RateLimiter caps the proxy route at 10 requests per minute and per IP by default. Raise it if many of your visitors share one IP. Behind a load balancer or a CDN, configure Laravel's [trusted proxies](https://laravel.com/docs/requests#configuring-trusted-proxies) first, otherwise all visitors count as one IP. |
+| **Rate limit** | Laravel's RateLimiter caps the proxy route at 10 requests per minute and per IP by default (per /64 network in IPv6). Raise it if many of your visitors share one IP. Behind a load balancer or a CDN, configure Laravel's [trusted proxies](https://laravel.com/docs/requests#configuring-trusted-proxies) first, otherwise all visitors count as one IP. |
 | **Verbalised `aria-label`** | Screen readers announce "contact at example dot com". A bot that looks for this wording can rebuild the address. Pass a label to leave it out. |
 | **`X-Robots-Tag: noindex, nofollow`** | Asks search engines not to index the proxy route. |
 | **Server-side validation** | The proxy checks the address with `FILTER_VALIDATE_EMAIL` and the expiry date before it redirects. It percent-encodes the address, which therefore cannot add recipients, a subject or a body. |
@@ -182,6 +192,8 @@ A bot that renders the page like a browser (headless Chromium, for example) can 
 
 The package targets the simpler scrapers, which search raw HTML for addresses and `mailto:` links. To keep the address out of the HTML altogether, pass a label: a bot then has to follow the rate-limited link to get it.
 
+The accessible name ("contact at example dot com") differs from the text on screen, so voice control may not find the link when a visitor says the address ([WCAG 2.5.3](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)). A label avoids this.
+
 Do not use the package in emails: they do not load the stylesheet, so the decoys show, and the link expires. Write a plain `mailto:` link instead.
 
 ## Testing
@@ -192,6 +204,22 @@ composer test
 ```
 
 The suite checks that the address does not appear in clear text in the rendered HTML.
+
+CI also runs the code style and static analysis checks:
+
+```bash
+vendor/bin/pint --test
+vendor/bin/phpstan analyse
+```
+
+The browser tests check what a visitor sees in Chromium. They need Node.js, the PHP `sockets` extension and a plugin left out of `composer.json`, so do not commit the change that the first command makes to that file:
+
+```bash
+composer require --dev "pestphp/pest-plugin-browser:^5.1" -W
+npm install --no-save playwright@1.65.1
+npx playwright install --only-shell chromium
+vendor/bin/pest --testsuite=Browser
+```
 
 ## License
 

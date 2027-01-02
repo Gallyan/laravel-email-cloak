@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 class EmailCloakServiceProvider extends ServiceProvider
 {
@@ -33,8 +34,21 @@ class EmailCloakServiceProvider extends ServiceProvider
         RateLimiter::for('email-cloak', function (Request $request) {
             return Limit::perMinute(
                 (int) config('email-cloak.rate_limit', 10)
-            )->by($request->ip());
+            )->by($this->visitorKey($request->ip()));
         });
+    }
+
+    /**
+     * One IPv6 subscriber holds at least a /64 network: counting each of its
+     * addresses apart would leave it without any limit.
+     */
+    private function visitorKey(?string $ip): ?string
+    {
+        if ($ip === null || ! filter_var($ip, FILTER_VALIDATE_IP)) {
+            return $ip;
+        }
+
+        return IpUtils::anonymize($ip, 0);
     }
 
     private function registerBladeDirective(): void

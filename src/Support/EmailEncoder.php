@@ -31,10 +31,6 @@ class EmailEncoder
      */
     public static function toAriaLabel(string $email, array $replacements): string
     {
-        return trim(str_replace(
-            array_keys($replacements),
-            array_values($replacements),
-            $email
-        ));
+        return trim(strtr($email, $replacements));
     }
 }

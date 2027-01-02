@@ -213,3 +213,17 @@ it('uses the configured level when the call passes an empty one', function () {
 
     expect(cloak(level: ''))->toContain('email-cloak--scrambled');
 });
+
+it('adds the class of the call to the configured one', function () {
+    $html = app(EmailCloak::class)->render('foo@bar.tld', 'paranoid', class: 'x" onclick="y')->toHtml();
+
+    expect($html)->toContain('class="email-cloak x&quot; onclick=&quot;y email-cloak--scrambled"')
+        ->and(app(EmailCloak::class)->renderOrText('foo@bar.tld', class: 'btn')->toHtml())
+        ->toContain('class="email-cloak btn"');
+});
+
+it('does not replace characters inside an aria replacement', function () {
+    config()->set('email-cloak.aria', ['@' => ' at-sign ', '-' => ' dash ']);
+
+    expect(cloak('a-b@bar.tld'))->toContain('aria-label="a dash b at-sign bar.tld"');
+});
