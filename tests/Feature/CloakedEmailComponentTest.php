@@ -20,12 +20,10 @@ it('renders the x-email-cloak::cloaked-email component without exposing the addr
 
 it('forwards the level prop to the underlying renderer', function () {
     $html = Blade::render(
-        '<x-email-cloak::cloaked-email email="foo@bar.tld" level="high" />'
+        '<x-email-cloak::cloaked-email email="foo@bar.tld" level="low" />'
     );
 
-    expect($html)
-        ->toContain('email-cloak--scrambled')
-        ->toMatch('/<span style="order:\d+">/');
+    expect($html)->not->toContain('data-cloak-decoy');
 });
 
 it('forwards the label prop to the underlying renderer', function () {

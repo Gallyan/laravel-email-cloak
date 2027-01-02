@@ -2,13 +2,9 @@
  * laravel-email-cloak — stylesheet
  *
  * - Level `low`    : no CSS required (this stylesheet only adds a graceful
- *                       wrap for long addresses).
+ *                    wrap for long addresses).
  * - Level `medium` : REQUIRED — without the [data-cloak-decoy] rule the
- *                       NOSPAM poison spans would be visible.
- * - Level `high`   : REQUIRED — without .email-cloak--scrambled (flex+order)
- *                       characters appear in DOM order, which is randomised
- *                       and unreadable. The order comes from inline `style`
- *                       attributes, which a strict CSP blocks.
+ *                    NOSPAM poison spans would be visible.
  */
 
 .email-cloak {
@@ -18,11 +14,4 @@
 /* Decoys hidden visually and excluded from copy-paste in most browsers. */
 [data-cloak-decoy] {
     display: none;
-}
-
-/* High level: rebuild visual order via flex/order. */
-.email-cloak--scrambled {
-    display: inline-flex;
-    flex-direction: row;
-    flex-wrap: wrap;
 }

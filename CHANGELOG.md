@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2027-01-02
+
+### Removed
+
+- The `high` level. Its `aria-label` gave bots "contact at example dot com" in clear text, and visitors could not copy the address. It now renders as `low`, with a warning in the logs. Use `medium`, or a label for more protection.
+- The `aria` option, which only `high` used. The package ignores it if your published config file still has it.
+- The `.email-cloak--scrambled` rule of the stylesheet. You can keep the one you published.
+
 ## [0.6.0] - 2027-01-02
 
 ### Added
@@ -129,7 +137,8 @@ After updating, run `php artisan vendor:publish --tag=email-cloak-assets --force
 - Test suite (Pest 4 / 5 + Orchestra Testbench): unit, feature and integration tests asserting that no literal email or `@` character is leaked at any level.
 - CI matrix: PHP 8.4 / 8.5 × Laravel 12 / 13 and PHP 8.6 × Laravel 13, plus Pint and PHPStan (Larastan, level 8) jobs.
 
-[Unreleased]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.3.1...v0.4.0

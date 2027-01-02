@@ -44,15 +44,13 @@ class EmailCloak
         $href = $this->buildProxyUrl($email);
         $visible = $this->buildVisibleContent($email, $level, $label);
 
-        $isScrambled = $level === 'high' && $label === null;
-        $cssClasses = 'email-cloak'.(blank($class) ? '' : " {$class}").($isScrambled ? ' email-cloak--scrambled' : '');
+        $cssClasses = 'email-cloak'.(blank($class) ? '' : " {$class}");
 
         $html = sprintf(
-            '<a href="%s" class="%s"%s%s rel="nofollow noopener">%s</a>',
+            '<a href="%s" class="%s"%s rel="nofollow noopener">%s</a>',
             e($href),
             e($cssClasses),
             $label === null ? ' dir="ltr"' : '',
-            $isScrambled ? $this->buildAriaAttribute($email) : '',
             $visible
         );
 
@@ -76,17 +74,6 @@ class EmailCloak
         } catch (InvalidArgumentException) {
             return new HtmlString(blank($label) ? EmailEncoder::toHtmlEntities($email) : e($label));
         }
-    }
-
-    /**
-     * Screen readers follow the HTML order, which is shuffled here. The `@` is
-     * always verbalised, whatever the configured map.
-     */
-    private function buildAriaAttribute(string $email): string
-    {
-        $map = $this->config->get('email-cloak.aria', []) + ['@' => ' at '];
-
-        return ' aria-label="'.e(EmailEncoder::toAriaLabel($email, $map)).'"';
     }
 
     /**
@@ -125,7 +112,6 @@ class EmailCloak
         }
 
         return match ($level) {
-            'high' => $this->renderScrambled($email),
             'medium' => $this->renderWithDecoys($email),
             'low' => EmailEncoder::toHtmlEntities($email),
             default => $this->renderUnknownLevel($email, $level),
@@ -165,33 +151,6 @@ class EmailCloak
             .'&#64;'
             .'<span data-cloak-decoy aria-hidden="true">'.e($decoy).'</span>'
             .EmailEncoder::toHtmlEntities($domain);
-    }
-
-    /**
-     * High level: characters wrapped in spans reordered through flex `order`.
-     * Visual order is correct; copy-paste is scrambled.
-     */
-    private function renderScrambled(string $email): string
-    {
-        $chars = mb_str_split($email, 1, 'UTF-8');
-        $count = count($chars);
-
-        $indexes = range(0, $count - 1);
-        shuffle($indexes);
-
-        $spans = [];
-
-        foreach ($indexes as $domPosition => $visualPosition) {
-            $char = $chars[$visualPosition];
-            $entity = '&#'.mb_ord($char, 'UTF-8').';';
-            $spans[] = sprintf(
-                '<span style="order:%d">%s</span>',
-                $visualPosition,
-                $entity
-            );
-        }
-
-        return implode('', $spans);
     }
 
     /**

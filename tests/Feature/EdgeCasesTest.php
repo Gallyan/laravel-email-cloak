@@ -49,29 +49,6 @@ it('escapes accents and quotes in the decoy without breaking attributes', functi
         ->toContain('&quot;NOSPAM&quot;');
 });
 
-it('renders high mode for UTF-8-heavy domains via punycode', function () {
-    $email = 'a@xn--bcher-kva.de';
-
-    $html = app(EmailCloak::class)->render($email, 'high')->toHtml();
-
-    expect($html)
-        ->toContain('email-cloak--scrambled')
-        ->toMatch('/<span style="order:\d+">/');
-});
-
-it('handles a custom French aria-label map without altering the address', function () {
-    config()->set('email-cloak.aria', [
-        '@' => ' arobase ',
-        '.' => ' point ',
-    ]);
-
-    $html = app(EmailCloak::class)->render('contact@example.com', 'high')->toHtml();
-
-    expect($html)
-        ->toContain('aria-label="contact arobase example point com"')
-        ->not->toContain('contact@example.com');
-});
-
 it('replaces invalid UTF-8 bytes without losing the rest of the address', function () {
     $html = app(EmailCloak::class)->renderOrText("caf\xE9@b.com")->toHtml();
 

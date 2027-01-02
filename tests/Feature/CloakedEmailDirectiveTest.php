@@ -28,21 +28,11 @@ it('encodes every character of the email as a decimal HTML entity', function () 
         ->toContain('&#99;');
 });
 
-it('lets screen readers read the address itself when its characters are in order', function (string $level) {
+it('lets screen readers read the address itself', function (string $level) {
     $html = app(EmailCloak::class)->render('jane@example.com', $level)->toHtml();
 
     expect($html)->not->toContain('aria-label');
 })->with(['low', 'medium', 'unknown']);
-
-it('emits a verbalised aria-label instead of the raw address at high level', function () {
-    $email = 'jane@example.com';
-
-    $html = app(EmailCloak::class)->render($email, 'high')->toHtml();
-
-    expect($html)
-        ->toContain('aria-label="jane at example dot com"')
-        ->not->toContain('aria-label="jane@example.com"');
-});
 
 it('points href to the configured proxy route with an opaque token', function () {
     config()->set('email-cloak.route_prefix', '/m');
@@ -64,14 +54,6 @@ it('uses a custom label when provided and still hides the address from the link'
         ->not->toContain($email);
 });
 
-it('omits the scrambled class when high is combined with a custom label', function () {
-    $html = app(EmailCloak::class)->render('foo@bar.tld', 'high', 'Contact us')->toHtml();
-
-    expect($html)
-        ->not->toContain('email-cloak--scrambled')
-        ->toContain('>Contact us</a>');
-});
-
 it('throws when render() receives an invalid email', function () {
     app(EmailCloak::class)->render('not-an-email');
 })->throws(InvalidArgumentException::class);
@@ -89,14 +71,6 @@ it('injects display:none decoy spans at medium level', function () {
     expect($html)
         ->toContain('data-cloak-decoy')
         ->toContain('aria-hidden="true"');
-});
-
-it('scrambles characters into ordered flex spans at high level', function () {
-    $html = app(EmailCloak::class)->render('foo@bar.tld', 'high')->toHtml();
-
-    expect($html)
-        ->toContain('email-cloak--scrambled')
-        ->toMatch('/<span style="order:\d+">/');
 });
 
 it('does not expose the verbalised address when a label is provided', function () {

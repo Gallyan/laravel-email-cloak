@@ -32,7 +32,7 @@ it('ships the documented defaults', function () {
         'ttl' => 86400,
         'rate_limit' => 10,
         'decoy' => 'NOSPAM-REMOVE-THIS',
-    ])->toHaveCount(6);
+    ])->toHaveCount(5);
 });
 
 it('reads every documented environment variable', function (string $variable, string $value, string $key, mixed $expected) {
@@ -46,17 +46,17 @@ it('reads every documented environment variable', function (string $variable, st
 
     expect($config[$key])->toBe($expected);
 })->with([
-    ['EMAIL_CLOAK_LEVEL', 'high', 'level', 'high'],
+    ['EMAIL_CLOAK_LEVEL', 'low', 'level', 'low'],
     ['EMAIL_CLOAK_ROUTE', '/contact', 'route_prefix', '/contact'],
     ['EMAIL_CLOAK_TTL', '60', 'ttl', 60],
     ['EMAIL_CLOAK_RATE_LIMIT', '3', 'rate_limit', 3],
 ]);
 
 it('uses the configured level unless the call overrides it', function () {
-    config()->set('email-cloak.level', 'high');
+    config()->set('email-cloak.level', 'low');
 
-    expect(cloak())->toContain('email-cloak--scrambled')
-        ->and(cloak(level: 'low'))->not->toContain('email-cloak--scrambled');
+    expect(cloak())->not->toContain('data-cloak-decoy')
+        ->and(cloak(level: 'medium'))->toContain('data-cloak-decoy');
 });
 
 it('makes the link expire after the configured ttl', function () {
@@ -85,6 +85,7 @@ it('ignores the removed options', function () {
         'email-cloak.route_name' => 'proxy',
         'email-cloak.route_middleware' => [],
         'email-cloak.css_class' => 'old-class',
+        'email-cloak.aria' => ['@' => ' arobase '],
     ]);
 
     expect(Route::getRoutes()->getByName('email-cloak.mailto')?->gatherMiddleware())->toBe(['throttle:email-cloak'])
@@ -107,25 +108,12 @@ it('escapes a valid address holding HTML at every level', function (string $leve
     $html = cloak('"><script>alert(1)</script>"@example.com', $level);
 
     expect($html)->not->toContain('<script')->not->toContain('""');
-})->with(['low', 'medium', 'high']);
+})->with(['low', 'medium']);
 
 it('surrounds the @ with two decoys', function () {
     $text = html_entity_decode(strip_tags(cloak(level: 'medium')));
 
     expect($text)->toBe('fooNOSPAM-REMOVE-THIS@NOSPAM-REMOVE-THISbar.tld');
-});
-
-it('rebuilds the address from the css order only at high level', function () {
-    $email = 'a.rather.long.address@example.com';
-    $html = cloak($email, 'high');
-    preg_match_all('/<span style="order:(\d+)">(&#\d+;)<\/span>/', $html, $matches);
-    $characters = array_map(html_entity_decode(...), $matches[2]);
-    $ordered = array_combine($matches[1], $characters);
-    ksort($ordered);
-
-    expect(implode('', $ordered))->toBe($email)
-        ->and(implode('', $characters))->not->toBe($email)
-        ->and($html)->not->toContain('@');
 });
 
 it('refuses a well-formed payload carrying another purpose of the same length', function () {
@@ -147,7 +135,9 @@ it('publishes the config, the stylesheet and the views', function (string $tag, 
 ]);
 
 it('ignores the case of the level', function () {
-    expect(cloak(level: 'High'))->toContain('email-cloak--scrambled');
+    config()->set('email-cloak.level', 'low');
+
+    expect(cloak(level: 'Medium'))->toContain('data-cloak-decoy');
 });
 
 it('falls back to medium when no level is set', function (?string $level) {
@@ -156,27 +146,16 @@ it('falls back to medium when no level is set', function (?string $level) {
     expect(cloak())->toContain('data-cloak-decoy');
 })->with([null, '']);
 
-it('falls back to low, which needs no stylesheet, for an unknown level', function () {
-    expect(cloak(level: 'typo'))
-        ->not->toContain('data-cloak-decoy')
-        ->not->toContain('email-cloak--scrambled');
-});
-
-it('never leaves the @ in the aria-label', function (array $map) {
-    config()->set('email-cloak.aria', $map);
-
-    expect(cloak(level: 'high'))->not->toContain('@');
-})->with([
-    'empty map' => [[]],
-    'map without the @' => [['.' => ' point ']],
-]);
+it('falls back to low, which needs no stylesheet, for an unknown level', function (string $level) {
+    expect(cloak(level: $level))->not->toContain('data-cloak-decoy')->not->toContain('style=');
+})->with(['typo', 'high']);
 
 it('exposes neither the address nor the @ at any level', function (string $level) {
     expect(cloak(level: $level))
         ->not->toContain('foo@bar.tld')
         ->not->toContain('mailto:')
         ->not->toContain('@');
-})->with(['low', 'medium', 'high']);
+})->with(['low', 'medium']);
 
 it('keeps the address left to right, but not the label', function () {
     expect(cloak())->toContain(' dir="ltr"')
@@ -197,23 +176,17 @@ it('counts the ttl from the moment the link is rendered', function () {
 });
 
 it('uses the configured level when the call passes an empty one', function () {
-    config()->set('email-cloak.level', 'high');
+    config()->set('email-cloak.level', 'low');
 
-    expect(cloak(level: ''))->toContain('email-cloak--scrambled');
+    expect(cloak(level: ''))->not->toContain('data-cloak-decoy');
 });
 
 it('adds the class of the call to the configured one', function () {
-    $html = app(EmailCloak::class)->render('foo@bar.tld', 'high', class: 'x" onclick="y')->toHtml();
+    $html = app(EmailCloak::class)->render('foo@bar.tld', class: 'x" onclick="y')->toHtml();
 
-    expect($html)->toContain('class="email-cloak x&quot; onclick=&quot;y email-cloak--scrambled"')
+    expect($html)->toContain('class="email-cloak x&quot; onclick=&quot;y"')
         ->and(app(EmailCloak::class)->renderOrText('foo@bar.tld', class: 'btn')->toHtml())
         ->toContain('class="email-cloak btn"');
-});
-
-it('does not replace characters inside an aria replacement', function () {
-    config()->set('email-cloak.aria', ['@' => ' at-sign ', '-' => ' dash ']);
-
-    expect(cloak('a-b@bar.tld', 'high'))->toContain('aria-label="a dash b at-sign bar.tld"');
 });
 
 it('logs an unknown level once, without the address', function () {
@@ -232,7 +205,6 @@ it('logs nothing when the level is known or unused', function () {
 
     cloak(level: 'low');
     cloak(level: 'Medium');
-    cloak(level: 'high');
     cloak(level: 'typo', label: 'Contact');
 
     Log::shouldNotHaveReceived('warning');

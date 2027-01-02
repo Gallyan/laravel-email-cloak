@@ -51,11 +51,11 @@ JS;
 
 it('paints the exact address', function (string $level) {
     visit("/fixture/ltr/{$level}")->assertScript(PAINTED_TEXT, EMAIL);
-})->with(['low', 'medium', 'high']);
+})->with(['low', 'medium']);
 
 it('paints the exact address on a screen too narrow for one line', function (string $level) {
     visit("/fixture/ltr/{$level}")->resize(160, 600)->assertScript(PAINTED_TEXT, EMAIL);
-})->with(['low', 'medium', 'high']);
+})->with(['low', 'medium']);
 
 it('copies the exact address', function (string $level) {
     visit("/fixture/ltr/{$level}")->assertScript(<<<'JS'
@@ -69,7 +69,7 @@ it('copies the exact address', function (string $level) {
 
 it('paints the exact address on a right-to-left page', function (string $level) {
     visit("/fixture/rtl/{$level}")->assertScript(PAINTED_TEXT, EMAIL);
-})->with(['low', 'medium', 'high']);
+})->with(['low', 'medium']);
 
 it('wraps a label between words', function () {
     visit('/fixture/ltr/low?label=Contacter+le+service+administratif+et+juridique')

@@ -22,15 +22,4 @@ class EmailEncoder
 
         return $out;
     }
-
-    /**
-     * Verbalise an address's special characters for screen readers without
-     * exposing the literal form to bots reading the attribute.
-     *
-     * @param  array<string, string>  $replacements
-     */
-    public static function toAriaLabel(string $email, array $replacements): string
-    {
-        return trim(strtr($email, $replacements));
-    }
 }
