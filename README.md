@@ -22,7 +22,7 @@ Add the stylesheet to your layout:
 <link rel="stylesheet" href="{{ asset('vendor/email-cloak/email-cloak.css') }}">
 ```
 
-> **⚠ Without the stylesheet, your visitors see `NOSPAM-REMOVE-THIS` around the `@`.** Only the `light` level works without it.
+> **⚠ Without the stylesheet, your visitors see `NOSPAM-REMOVE-THIS` around the `@`.** Only the `low` level works without it.
 
 After an update, publish the stylesheet again with `--force` and check the [changelog](CHANGELOG.md).
 
@@ -34,7 +34,7 @@ With PHP 8.6, use Laravel 13: Laravel 12 does not support it yet.
 @cloakedEmail('contact@example.com')
 
 {{-- level, label, CSS class --}}
-@cloakedEmail('contact@example.com', 'light', 'Contact us', 'btn')
+@cloakedEmail('contact@example.com', 'low', 'Contact us', 'btn')
 ```
 
 Or with the component:
@@ -42,7 +42,7 @@ Or with the component:
 ```blade
 <x-email-cloak::cloaked-email email="contact@example.com" />
 
-<x-email-cloak::cloaked-email :email="$user->email" level="light" class="btn">Contact us</x-email-cloak::cloaked-email>
+<x-email-cloak::cloaked-email :email="$user->email" level="low" class="btn">Contact us</x-email-cloak::cloaked-email>
 ```
 
 With a label, the HTML holds the address only in encrypted form. The component accepts it as content or as a `label` attribute, and keeps only its text. It leaves a space after the link, so use the directive before punctuation.
@@ -59,11 +59,13 @@ Validate your addresses with `email:filter`: Laravel's default `email` rule acce
 
 | Level | In the HTML | Copy |
 |---|---|---|
-| `light` | Each character is an HTML entity | ✅ |
-| `balanced` *(default)* | `light`, plus hidden decoys around the `@` | ✅ in most browsers |
-| `paranoid` | `light`, plus shuffled characters that CSS puts back in order | ❌ |
+| `low` | Each character is an HTML entity | ✅ |
+| `medium` *(default)* | `low`, plus hidden decoys around the `@` | ✅ in most browsers |
+| `high` | `low`, plus shuffled characters that CSS puts back in order | ❌ |
 
-An unknown level renders as `light`. `paranoid` uses inline `style` attributes: if you have a strict Content-Security-Policy, allow `style-src-attr 'unsafe-inline'`.
+An unknown level renders as `low`. `high` uses inline `style` attributes: if you have a strict Content-Security-Policy, allow `style-src-attr 'unsafe-inline'`.
+
+A label protects the address better than `high`: the HTML then holds it only in encrypted form.
 
 At each level, the link points to `/m?t={token}`. This route decrypts the token, then redirects to `mailto:`. It needs no database.
 
@@ -71,15 +73,14 @@ At each level, the link points to `/m?t={token}`. This route decrypts the token,
 
 | Option | `.env` variable | Default | Role |
 |---|---|---|---|
-| `level` | `EMAIL_CLOAK_LEVEL` | `balanced` | Level used when a call gives none |
+| `level` | `EMAIL_CLOAK_LEVEL` | `medium` | Level used when a call gives none |
 | `route_prefix` | `EMAIL_CLOAK_ROUTE` | `/m` | Path of the route behind the links |
 | `ttl` | `EMAIL_CLOAK_TTL` | `86400` | Lifetime of a link, in seconds |
 | `rate_limit` | `EMAIL_CLOAK_RATE_LIMIT` | `10` | Clicks allowed per minute and per IP |
-| `route_middleware` | | `['throttle:email-cloak']` | Middleware of the route |
 | `aria` | | English | Words that screen readers announce for `@`, `.`, `-`, `_` and `+` |
 | `decoy` | | `NOSPAM-REMOVE-THIS` | Text of the decoys. Change it, because a bot can learn the default one |
 
-To set the last three, publish the config file:
+To set the last two, publish the config file:
 
 ```bash
 php artisan vendor:publish --tag=email-cloak-config
@@ -88,12 +89,6 @@ php artisan vendor:publish --tag=email-cloak-config
 **Expiry.** An expired link answers 410. If you cache your pages, set `ttl` longer than the cache plus the time a visitor may keep the page open. You can add `resources/views/errors/410.blade.php` to ask visitors to reload the page.
 
 **Rate limit.** An IPv6 /64 network counts as one IP. Behind a load balancer or a CDN, configure Laravel's [trusted proxies](https://laravel.com/docs/requests#configuring-trusted-proxies), otherwise your visitors share one limit.
-
-**Middleware.** The route has no session. To put it behind a login, set all three:
-
-```php
-'route_middleware' => ['web', 'auth', 'throttle:email-cloak'],
-```
 
 **Languages.** Screen readers announce "contact at example dot com". Translate these words in `aria`, or where you set the locale:
 

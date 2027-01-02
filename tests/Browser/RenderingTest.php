@@ -51,11 +51,11 @@ JS;
 
 it('paints the exact address', function (string $level) {
     visit("/fixture/ltr/{$level}")->assertScript(PAINTED_TEXT, EMAIL);
-})->with(['light', 'balanced', 'paranoid']);
+})->with(['low', 'medium', 'high']);
 
 it('paints the exact address on a screen too narrow for one line', function (string $level) {
     visit("/fixture/ltr/{$level}")->resize(160, 600)->assertScript(PAINTED_TEXT, EMAIL);
-})->with(['light', 'balanced', 'paranoid']);
+})->with(['low', 'medium', 'high']);
 
 it('copies the exact address', function (string $level) {
     visit("/fixture/ltr/{$level}")->assertScript(<<<'JS'
@@ -65,14 +65,14 @@ it('copies the exact address', function (string $level) {
             return getSelection().toString();
         })()
         JS, EMAIL);
-})->with(['light', 'balanced']);
+})->with(['low', 'medium']);
 
 it('paints the exact address on a right-to-left page', function (string $level) {
     visit("/fixture/rtl/{$level}")->assertScript(PAINTED_TEXT, EMAIL);
-})->with(['light', 'balanced', 'paranoid']);
+})->with(['low', 'medium', 'high']);
 
 it('wraps a label between words', function () {
-    visit('/fixture/ltr/light?label=Contacter+le+service+administratif+et+juridique')
+    visit('/fixture/ltr/low?label=Contacter+le+service+administratif+et+juridique')
         ->resize(200, 600)
         ->assertScript(<<<'JS'
             (() => {

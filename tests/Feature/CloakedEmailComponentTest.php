@@ -20,7 +20,7 @@ it('renders the x-email-cloak::cloaked-email component without exposing the addr
 
 it('forwards the level prop to the underlying renderer', function () {
     $html = Blade::render(
-        '<x-email-cloak::cloaked-email email="foo@bar.tld" level="paranoid" />'
+        '<x-email-cloak::cloaked-email email="foo@bar.tld" level="high" />'
     );
 
     expect($html)

@@ -11,7 +11,7 @@ it('rejects emails with non-ASCII characters in the local part', function () {
 it('accepts punycode (IDN) domains', function () {
     $email = 'info@xn--mnchen-3ya.de';
 
-    $html = app(EmailCloak::class)->render($email, 'light')->toHtml();
+    $html = app(EmailCloak::class)->render($email, 'low')->toHtml();
 
     expect($html)
         ->not->toContain($email)
@@ -23,7 +23,7 @@ it('handles very long local parts without truncation', function () {
     $local = str_repeat('a', 64);
     $email = $local.'@example.com';
 
-    $html = app(EmailCloak::class)->render($email, 'light')->toHtml();
+    $html = app(EmailCloak::class)->render($email, 'low')->toHtml();
 
     expect(substr_count($html, '&#97;'))->toBeGreaterThanOrEqual(64);
     expect($html)->not->toContain($email);
@@ -32,7 +32,7 @@ it('handles very long local parts without truncation', function () {
 it('escapes HTML metacharacters injected via the decoy config', function () {
     config()->set('email-cloak.decoy', '<script>alert(1)</script>');
 
-    $html = app(EmailCloak::class)->render('foo@bar.tld', 'balanced')->toHtml();
+    $html = app(EmailCloak::class)->render('foo@bar.tld', 'medium')->toHtml();
 
     expect($html)
         ->not->toContain('<script>')
@@ -42,17 +42,17 @@ it('escapes HTML metacharacters injected via the decoy config', function () {
 it('escapes accents and quotes in the decoy without breaking attributes', function () {
     config()->set('email-cloak.decoy', 'évidemment-"NOSPAM"');
 
-    $html = app(EmailCloak::class)->render('foo@bar.tld', 'balanced')->toHtml();
+    $html = app(EmailCloak::class)->render('foo@bar.tld', 'medium')->toHtml();
 
     expect($html)
         ->toContain('évidemment')
         ->toContain('&quot;NOSPAM&quot;');
 });
 
-it('renders paranoid mode for UTF-8-heavy domains via punycode', function () {
+it('renders high mode for UTF-8-heavy domains via punycode', function () {
     $email = 'a@xn--bcher-kva.de';
 
-    $html = app(EmailCloak::class)->render($email, 'paranoid')->toHtml();
+    $html = app(EmailCloak::class)->render($email, 'high')->toHtml();
 
     expect($html)
         ->toContain('email-cloak--scrambled')
@@ -79,7 +79,7 @@ it('replaces invalid UTF-8 bytes without losing the rest of the address', functi
 });
 
 it('splits an address at its last @', function () {
-    $html = app(EmailCloak::class)->render('"a@b"@example.com', 'balanced')->toHtml();
+    $html = app(EmailCloak::class)->render('"a@b"@example.com', 'medium')->toHtml();
     preg_match('/href="([^"]+)"/', $html, $matches);
 
     expect(html_entity_decode(strip_tags($html)))

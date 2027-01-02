@@ -36,11 +36,11 @@ class EmailCloak
         }
 
         $label = blank($label) ? null : $label;
-        $level = strtolower($level ?: $this->config->get('email-cloak.level') ?: 'balanced');
+        $level = strtolower($level ?: $this->config->get('email-cloak.level') ?: 'medium');
         $href = $this->buildProxyUrl($email);
         $visible = $this->buildVisibleContent($email, $level, $label);
 
-        $isScrambled = $level === 'paranoid' && $label === null;
+        $isScrambled = $level === 'high' && $label === null;
         $cssClasses = 'email-cloak'.(blank($class) ? '' : " {$class}").($isScrambled ? ' email-cloak--scrambled' : '');
 
         $html = sprintf(
@@ -120,14 +120,14 @@ class EmailCloak
         }
 
         return match ($level) {
-            'paranoid' => $this->renderScrambled($email),
-            'balanced' => $this->renderWithDecoys($email),
+            'high' => $this->renderScrambled($email),
+            'medium' => $this->renderWithDecoys($email),
             default => EmailEncoder::toHtmlEntities($email),
         };
     }
 
     /**
-     * Balanced level: entities + display:none decoy spans around the @.
+     * Medium level: entities + display:none decoy spans around the @.
      *
      * Decoy text is swallowed by browsers (display:none) and most paste targets,
      * but included by scrapers doing raw strip_tags. We deliberately avoid
@@ -147,7 +147,7 @@ class EmailCloak
     }
 
     /**
-     * Paranoid level: characters wrapped in spans reordered through flex `order`.
+     * High level: characters wrapped in spans reordered through flex `order`.
      * Visual order is correct; copy-paste is scrambled.
      */
     private function renderScrambled(string $email): string

@@ -26,13 +26,12 @@ function rebootWith(array $options): void
 
 it('ships the documented defaults', function () {
     expect(config('email-cloak'))->toMatchArray([
-        'level' => 'balanced',
+        'level' => 'medium',
         'route_prefix' => '/m',
-        'route_middleware' => ['throttle:email-cloak'],
         'ttl' => 86400,
         'rate_limit' => 10,
         'decoy' => 'NOSPAM-REMOVE-THIS',
-    ])->toHaveCount(7);
+    ])->toHaveCount(6);
 });
 
 it('reads every documented environment variable', function (string $variable, string $value, string $key, mixed $expected) {
@@ -46,17 +45,17 @@ it('reads every documented environment variable', function (string $variable, st
 
     expect($config[$key])->toBe($expected);
 })->with([
-    ['EMAIL_CLOAK_LEVEL', 'paranoid', 'level', 'paranoid'],
+    ['EMAIL_CLOAK_LEVEL', 'high', 'level', 'high'],
     ['EMAIL_CLOAK_ROUTE', '/contact', 'route_prefix', '/contact'],
     ['EMAIL_CLOAK_TTL', '60', 'ttl', 60],
     ['EMAIL_CLOAK_RATE_LIMIT', '3', 'rate_limit', 3],
 ]);
 
 it('uses the configured level unless the call overrides it', function () {
-    config()->set('email-cloak.level', 'paranoid');
+    config()->set('email-cloak.level', 'high');
 
     expect(cloak())->toContain('email-cloak--scrambled')
-        ->and(cloak(level: 'light'))->not->toContain('email-cloak--scrambled');
+        ->and(cloak(level: 'low'))->not->toContain('email-cloak--scrambled');
 });
 
 it('makes the link expire after the configured ttl', function () {
@@ -71,25 +70,23 @@ it('makes the link expire after the configured ttl', function () {
 });
 
 it('serves the proxy on the configured route', function () {
-    rebootWith([
-        'email-cloak.route_prefix' => '/contact-link',
-        'email-cloak.route_middleware' => ['web', 'auth', 'throttle:email-cloak'],
-    ]);
+    rebootWith(['email-cloak.route_prefix' => '/contact-link']);
     $route = Route::getRoutes()->getByName('email-cloak.mailto');
 
     expect($route?->uri())->toBe('contact-link')
-        ->and($route?->gatherMiddleware())->toBe(['web', 'auth', 'throttle:email-cloak'])
+        ->and($route?->gatherMiddleware())->toBe(['throttle:email-cloak'])
         ->and(cloak())->toContain('/contact-link?t=');
 });
 
-it('ignores the options removed in 0.4.0', function () {
+it('ignores the removed options', function () {
     rebootWith([
         'email-cloak.route_enabled' => false,
         'email-cloak.route_name' => 'proxy',
+        'email-cloak.route_middleware' => [],
         'email-cloak.css_class' => 'old-class',
     ]);
 
-    expect(Route::has('email-cloak.mailto'))->toBeTrue()
+    expect(Route::getRoutes()->getByName('email-cloak.mailto')?->gatherMiddleware())->toBe(['throttle:email-cloak'])
         ->and(cloak())->toContain('class="email-cloak"');
 });
 
@@ -109,17 +106,17 @@ it('escapes a valid address holding HTML at every level', function (string $leve
     $html = cloak('"><script>alert(1)</script>"@example.com', $level);
 
     expect($html)->not->toContain('<script')->not->toContain('""');
-})->with(['light', 'balanced', 'paranoid']);
+})->with(['low', 'medium', 'high']);
 
 it('surrounds the @ with two decoys', function () {
-    $text = html_entity_decode(strip_tags(cloak(level: 'balanced')));
+    $text = html_entity_decode(strip_tags(cloak(level: 'medium')));
 
     expect($text)->toBe('fooNOSPAM-REMOVE-THIS@NOSPAM-REMOVE-THISbar.tld');
 });
 
-it('rebuilds the address from the css order only at paranoid level', function () {
+it('rebuilds the address from the css order only at high level', function () {
     $email = 'a.rather.long.address@example.com';
-    $html = cloak($email, 'paranoid');
+    $html = cloak($email, 'high');
     preg_match_all('/<span style="order:(\d+)">(&#\d+;)<\/span>/', $html, $matches);
     $characters = array_map(html_entity_decode(...), $matches[2]);
     $ordered = array_combine($matches[1], $characters);
@@ -149,16 +146,16 @@ it('publishes the config, the stylesheet and the views', function (string $tag, 
 ]);
 
 it('ignores the case of the level', function () {
-    expect(cloak(level: 'Paranoid'))->toContain('email-cloak--scrambled');
+    expect(cloak(level: 'High'))->toContain('email-cloak--scrambled');
 });
 
-it('falls back to balanced when no level is set', function (?string $level) {
+it('falls back to medium when no level is set', function (?string $level) {
     config()->set('email-cloak.level', $level);
 
     expect(cloak())->toContain('data-cloak-decoy');
 })->with([null, '']);
 
-it('falls back to light, which needs no stylesheet, for an unknown level', function () {
+it('falls back to low, which needs no stylesheet, for an unknown level', function () {
     expect(cloak(level: 'typo'))
         ->not->toContain('data-cloak-decoy')
         ->not->toContain('email-cloak--scrambled');
@@ -178,7 +175,7 @@ it('exposes neither the address nor the @ at any level', function (string $level
         ->not->toContain('foo@bar.tld')
         ->not->toContain('mailto:')
         ->not->toContain('@');
-})->with(['light', 'balanced', 'paranoid']);
+})->with(['low', 'medium', 'high']);
 
 it('keeps the address left to right, but not the label', function () {
     expect(cloak())->toContain(' dir="ltr"')
@@ -186,7 +183,7 @@ it('keeps the address left to right, but not the label', function () {
 });
 
 it('shows the address when the label is blank', function (string $label) {
-    expect(cloak(level: 'light', label: $label))
+    expect(cloak(level: 'low', label: $label))
         ->toContain('aria-label="foo at bar dot tld"')
         ->toContain('&#64;');
 })->with(['', ' ']);
@@ -199,13 +196,13 @@ it('counts the ttl from the moment the link is rendered', function () {
 });
 
 it('uses the configured level when the call passes an empty one', function () {
-    config()->set('email-cloak.level', 'paranoid');
+    config()->set('email-cloak.level', 'high');
 
     expect(cloak(level: ''))->toContain('email-cloak--scrambled');
 });
 
 it('adds the class of the call to the configured one', function () {
-    $html = app(EmailCloak::class)->render('foo@bar.tld', 'paranoid', class: 'x" onclick="y')->toHtml();
+    $html = app(EmailCloak::class)->render('foo@bar.tld', 'high', class: 'x" onclick="y')->toHtml();
 
     expect($html)->toContain('class="email-cloak x&quot; onclick=&quot;y email-cloak--scrambled"')
         ->and(app(EmailCloak::class)->renderOrText('foo@bar.tld', class: 'btn')->toHtml())

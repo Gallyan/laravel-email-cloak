@@ -58,8 +58,8 @@ it('uses a custom label when provided and still hides the address from the link'
         ->not->toContain($email);
 });
 
-it('omits the scrambled class when paranoid is combined with a custom label', function () {
-    $html = app(EmailCloak::class)->render('foo@bar.tld', 'paranoid', 'Contact us')->toHtml();
+it('omits the scrambled class when high is combined with a custom label', function () {
+    $html = app(EmailCloak::class)->render('foo@bar.tld', 'high', 'Contact us')->toHtml();
 
     expect($html)
         ->not->toContain('email-cloak--scrambled')
@@ -77,16 +77,16 @@ it('compiles the @cloakedEmail blade directive', function () {
     expect($compiled)->toContain("renderOrText('foo@bar.tld')");
 });
 
-it('injects display:none decoy spans at balanced level', function () {
-    $html = app(EmailCloak::class)->render('foo@bar.tld', 'balanced')->toHtml();
+it('injects display:none decoy spans at medium level', function () {
+    $html = app(EmailCloak::class)->render('foo@bar.tld', 'medium')->toHtml();
 
     expect($html)
         ->toContain('data-cloak-decoy')
         ->toContain('aria-hidden="true"');
 });
 
-it('scrambles characters into ordered flex spans at paranoid level', function () {
-    $html = app(EmailCloak::class)->render('foo@bar.tld', 'paranoid')->toHtml();
+it('scrambles characters into ordered flex spans at high level', function () {
+    $html = app(EmailCloak::class)->render('foo@bar.tld', 'high')->toHtml();
 
     expect($html)
         ->toContain('email-cloak--scrambled')

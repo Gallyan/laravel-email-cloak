@@ -9,16 +9,16 @@ return [
     | Default obfuscation level
     |--------------------------------------------------------------------------
     |
-    | May be overridden per call: @cloakedEmail($email, 'paranoid').
+    | May be overridden per call: @cloakedEmail($email, 'high').
     |
-    | - light     : decimal HTML entities + proxy route + verbalised aria-label
-    | - balanced  : light + display:none decoy spans around the @
-    | - paranoid  : light + DOM order scrambled via flex `order` (copy KO)
+    | - low    : decimal HTML entities + proxy route + verbalised aria-label
+    | - medium : low + display:none decoy spans around the @
+    | - high   : low + DOM order scrambled via flex `order` (copy KO)
     |
-    | An unknown level renders as `light`, which needs no stylesheet.
+    | An unknown level renders as `low`, which needs no stylesheet.
     |
     */
-    'level' => env('EMAIL_CLOAK_LEVEL', 'balanced'),
+    'level' => env('EMAIL_CLOAK_LEVEL', 'medium'),
 
     /*
     |--------------------------------------------------------------------------
@@ -28,15 +28,8 @@ return [
     | URI exposing the redirect endpoint. The encrypted token is passed in the
     | `?t=` query string.
     |
-    | `route_middleware` is the full middleware list of the route. Add yours
-    | but keep `throttle:email-cloak`: without it, the per-IP rate limit no
-    | longer applies. The route is outside the `web` group and has no session,
-    | so a session guard needs ['web', 'auth', 'throttle:email-cloak'].
-    |
     */
     'route_prefix' => env('EMAIL_CLOAK_ROUTE', '/m'),
-
-    'route_middleware' => ['throttle:email-cloak'],
 
     /*
     |--------------------------------------------------------------------------
@@ -82,7 +75,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Poison text injected in decoy spans (balanced level)
+    | Poison text injected in decoy spans (medium level)
     |--------------------------------------------------------------------------
     |
     | Inserted around the @ in <span data-cloak-decoy> nodes, which the package
