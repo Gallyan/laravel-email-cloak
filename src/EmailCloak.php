@@ -86,7 +86,7 @@ class EmailCloak
     }
 
     /**
-     * Absolute proxy URL with an encrypted token (email + expiry).
+     * Proxy URL with an encrypted token (email + expiry).
      */
     private function buildProxyUrl(string $email): string
     {
@@ -94,7 +94,22 @@ class EmailCloak
         $token = $this->tokens->issue($email, $expiresAt);
         $prefix = (string) $this->config->get('email-cloak.route_prefix', '/m');
 
-        return $this->urls->to($prefix).'?t='.rawurlencode($token);
+        return $this->withoutHost($prefix).'?t='.rawurlencode($token);
+    }
+
+    /**
+     * The host comes from the request: in a page cached for everyone, a forged
+     * one would send the other visitors to another site.
+     */
+    private function withoutHost(string $prefix): string
+    {
+        if (preg_match('~^https?://~i', $prefix) === 1) {
+            return $prefix;
+        }
+
+        $path = preg_replace('~^https?://[^/]*~i', '', $this->urls->to($prefix));
+
+        return '/'.ltrim((string) $path, '/');
     }
 
     /**

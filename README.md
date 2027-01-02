@@ -194,7 +194,7 @@ The package targets the simpler scrapers, which search raw HTML for addresses an
 
 The accessible name ("contact at example dot com") differs from the text on screen, so voice control may not find the link when a visitor says the address ([WCAG 2.5.3](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)). A label avoids this.
 
-Do not use the package in emails: they do not load the stylesheet, so the decoys show, and the link expires. Write a plain `mailto:` link instead.
+Links are relative to the current site. Do not use the package in emails or feeds: they do not load the stylesheet, so the decoys show, the link has no host, and it expires. Write a plain `mailto:` link instead.
 
 ## Testing
 

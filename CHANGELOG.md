@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-02
+
+### Security
+
+- Links no longer contain the host of the request. If a page was cached without regard to the host, a forged `Host` header could make its links point to another site.
+
+### Changed
+
+- Links are relative to the current site (`/m?t=…`). HTML shown on another domain needs `EMAIL_CLOAK_ROUTE` set to a full URL, which is kept as is, and `EMAIL_CLOAK_ROUTE_ENABLED=false` with your own route.
+
 ## [0.2.0] - 2027-01-02
 
 If you published the views, compare them with the new component.
@@ -78,7 +88,8 @@ After updating, run `php artisan vendor:publish --tag=email-cloak-assets --force
 - Test suite (Pest 4 / 5 + Orchestra Testbench): unit, feature and integration tests asserting that no literal email or `@` character is leaked at any level.
 - CI matrix: PHP 8.4 / 8.5 × Laravel 12 / 13 and PHP 8.6 × Laravel 13, plus Pint and PHPStan (Larastan, level 8) jobs.
 
-[Unreleased]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.1.1...v0.1.2

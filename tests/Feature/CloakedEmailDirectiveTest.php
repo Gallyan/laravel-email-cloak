@@ -44,7 +44,7 @@ it('points href to the configured proxy route with an opaque token', function ()
 
     $html = app(EmailCloak::class)->render($email)->toHtml();
 
-    expect($html)->toMatch('#href="https?://[^"]*/m\?t=[^"]+"#');
+    expect($html)->toMatch('#href="/m\?t=[^"]+"#');
     expect($html)->not->toContain($email);
 });
 
