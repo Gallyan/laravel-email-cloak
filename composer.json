@@ -1,6 +1,6 @@
 {
     "name": "orsal/laravel-email-cloak",
-    "description": "Email obfuscation for Laravel — zero JavaScript, encrypted mailto proxy, Core Web Vitals friendly.",
+    "description": "Laravel package that hides email addresses from simple scrapers, without JavaScript. Your visitors can still read, copy and click them.",
     "type": "library",
     "license": "MIT",
     "keywords": ["laravel", "email", "obfuscation", "cloak", "anti-spam", "blade", "no-js"],
