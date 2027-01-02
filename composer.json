@@ -1,6 +1,6 @@
 {
     "name": "orsal/laravel-email-cloak",
-    "description": "Laravel package that hides email addresses from simple scrapers, without JavaScript. Your visitors can still read, copy and click them.",
+    "description": "Hide email addresses from scrapers in Laravel, without JavaScript",
     "type": "library",
     "license": "MIT",
     "keywords": ["laravel", "email", "obfuscation", "cloak", "anti-spam", "blade", "no-js"],
