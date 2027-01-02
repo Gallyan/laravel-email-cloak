@@ -27,15 +27,12 @@ function rebootWith(array $options): void
 it('ships the documented defaults', function () {
     expect(config('email-cloak'))->toMatchArray([
         'level' => 'balanced',
-        'route_enabled' => true,
         'route_prefix' => '/m',
-        'route_name' => 'email-cloak.mailto',
         'route_middleware' => ['throttle:email-cloak'],
         'ttl' => 86400,
         'rate_limit' => 10,
-        'css_class' => 'email-cloak',
         'decoy' => 'NOSPAM-REMOVE-THIS',
-    ]);
+    ])->toHaveCount(7);
 });
 
 it('reads every documented environment variable', function (string $variable, string $value, string $key, mixed $expected) {
@@ -51,12 +48,8 @@ it('reads every documented environment variable', function (string $variable, st
 })->with([
     ['EMAIL_CLOAK_LEVEL', 'paranoid', 'level', 'paranoid'],
     ['EMAIL_CLOAK_ROUTE', '/contact', 'route_prefix', '/contact'],
-    ['EMAIL_CLOAK_ROUTE_ENABLED', 'false', 'route_enabled', false],
-    ['EMAIL_CLOAK_ROUTE_NAME', 'proxy', 'route_name', 'proxy'],
     ['EMAIL_CLOAK_TTL', '60', 'ttl', 60],
     ['EMAIL_CLOAK_RATE_LIMIT', '3', 'rate_limit', 3],
-    ['EMAIL_CLOAK_CSS_CLASS', 'hidden-mail', 'css_class', 'hidden-mail'],
-    ['EMAIL_CLOAK_DECOY', 'POISON', 'decoy', 'POISON'],
 ]);
 
 it('uses the configured level unless the call overrides it', function () {
@@ -64,12 +57,6 @@ it('uses the configured level unless the call overrides it', function () {
 
     expect(cloak())->toContain('email-cloak--scrambled')
         ->and(cloak(level: 'light'))->not->toContain('email-cloak--scrambled');
-});
-
-it('applies the configured css class', function () {
-    config()->set('email-cloak.css_class', 'mail" onclick="x');
-
-    expect(cloak())->toContain('class="mail&quot; onclick=&quot;x"');
 });
 
 it('makes the link expire after the configured ttl', function () {
@@ -86,21 +73,24 @@ it('makes the link expire after the configured ttl', function () {
 it('serves the proxy on the configured route', function () {
     rebootWith([
         'email-cloak.route_prefix' => '/contact-link',
-        'email-cloak.route_name' => 'proxy',
         'email-cloak.route_middleware' => ['web', 'auth', 'throttle:email-cloak'],
     ]);
-    $route = Route::getRoutes()->getByName('proxy');
+    $route = Route::getRoutes()->getByName('email-cloak.mailto');
 
     expect($route?->uri())->toBe('contact-link')
         ->and($route?->gatherMiddleware())->toBe(['web', 'auth', 'throttle:email-cloak'])
         ->and(cloak())->toContain('/contact-link?t=');
 });
 
-it('registers no route when it is disabled', function () {
-    rebootWith(['email-cloak.route_enabled' => false]);
+it('ignores the options removed in 0.4.0', function () {
+    rebootWith([
+        'email-cloak.route_enabled' => false,
+        'email-cloak.route_name' => 'proxy',
+        'email-cloak.css_class' => 'old-class',
+    ]);
 
-    $this->get('/m')->assertStatus(404);
-    expect(Route::getRoutes()->count())->toBe(0);
+    expect(Route::has('email-cloak.mailto'))->toBeTrue()
+        ->and(cloak())->toContain('class="email-cloak"');
 });
 
 it('counts the rate limit per ip', function () {

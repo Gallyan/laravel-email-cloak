@@ -69,38 +69,33 @@ At each level, the link points to `/m?t={token}`. This route decrypts the token,
 
 ## Configuration
 
-```dotenv
-EMAIL_CLOAK_LEVEL=balanced
-EMAIL_CLOAK_ROUTE=/m
-EMAIL_CLOAK_ROUTE_ENABLED=true
-EMAIL_CLOAK_ROUTE_NAME=email-cloak.mailto
-EMAIL_CLOAK_TTL=86400
-EMAIL_CLOAK_RATE_LIMIT=10
-EMAIL_CLOAK_CSS_CLASS=email-cloak
-EMAIL_CLOAK_DECOY=NOSPAM-REMOVE-THIS
+| Option | `.env` variable | Default | Role |
+|---|---|---|---|
+| `level` | `EMAIL_CLOAK_LEVEL` | `balanced` | Level used when a call gives none |
+| `route_prefix` | `EMAIL_CLOAK_ROUTE` | `/m` | Path of the route behind the links |
+| `ttl` | `EMAIL_CLOAK_TTL` | `86400` | Lifetime of a link, in seconds |
+| `rate_limit` | `EMAIL_CLOAK_RATE_LIMIT` | `10` | Clicks allowed per minute and per IP |
+| `route_middleware` | | `['throttle:email-cloak']` | Middleware of the route |
+| `aria` | | English | Words that screen readers announce for `@`, `.`, `-`, `_` and `+` |
+| `decoy` | | `NOSPAM-REMOVE-THIS` | Text of the decoys. Change it, because a bot can learn the default one |
+
+To set the last three, publish the config file:
+
+```bash
+php artisan vendor:publish --tag=email-cloak-config
 ```
 
-For the other options, publish the config file with `php artisan vendor:publish --tag=email-cloak-config`.
+**Expiry.** An expired link answers 410. If you cache your pages, set `ttl` longer than the cache plus the time a visitor may keep the page open. You can add `resources/views/errors/410.blade.php` to ask visitors to reload the page.
 
-**Expiry.** Links expire after `EMAIL_CLOAK_TTL` seconds and then answer 410. If you cache your pages, set it longer than the cache plus the time a visitor may keep the page open. You can add `resources/views/errors/410.blade.php` to ask visitors to reload the page.
+**Rate limit.** An IPv6 /64 network counts as one IP. Behind a load balancer or a CDN, configure Laravel's [trusted proxies](https://laravel.com/docs/requests#configuring-trusted-proxies), otherwise your visitors share one limit.
 
-**Rate limit.** Each IP (or IPv6 /64 network) gets 10 clicks per minute. Behind a load balancer or a CDN, configure Laravel's [trusted proxies](https://laravel.com/docs/requests#configuring-trusted-proxies), otherwise your visitors share one limit.
-
-**Middleware.** The route has no session. To put it behind a login, set all three in the config file:
+**Middleware.** The route has no session. To put it behind a login, set all three:
 
 ```php
 'route_middleware' => ['web', 'auth', 'throttle:email-cloak'],
 ```
 
-**Your own route.** Set `EMAIL_CLOAK_ROUTE_ENABLED=false` and `EMAIL_CLOAK_ROUTE=/contact-link`, then:
-
-```php
-use Orsal\EmailCloak\Http\Controllers\MailtoController;
-
-Route::get('/contact-link', MailtoController::class)->middleware('throttle:email-cloak');
-```
-
-**Languages.** Screen readers announce "contact at example dot com". Translate these words in the `aria` option, or where you set the locale:
+**Languages.** Screen readers announce "contact at example dot com". Translate these words in `aria`, or where you set the locale:
 
 ```php
 config(['email-cloak.aria' => ['@' => ' arobase ', '.' => ' point ']]);

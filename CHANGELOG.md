@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-02
+
+### Removed
+
+- `route_enabled` (`EMAIL_CLOAK_ROUTE_ENABLED`): the package registers its route in all cases. Use `route_prefix` and `route_middleware` to change it. `route_prefix` no longer accepts a full URL.
+- `route_name` (`EMAIL_CLOAK_ROUTE_NAME`): the name is `email-cloak.mailto`.
+- `css_class` (`EMAIL_CLOAK_CSS_CLASS`): links have the `email-cloak` class. Add yours in each call, or style `.email-cloak`.
+- `EMAIL_CLOAK_DECOY`: set `decoy` in the published config file.
+
+The package ignores these options if your published config file still has them.
+
+### Documentation
+
+- Shorter README, with a table of the options.
+
 ## [0.3.1] - 2027-01-02
 
 ### Security
@@ -94,7 +109,8 @@ After updating, run `php artisan vendor:publish --tag=email-cloak-assets --force
 - Test suite (Pest 4 / 5 + Orchestra Testbench): unit, feature and integration tests asserting that no literal email or `@` character is leaked at any level.
 - CI matrix: PHP 8.4 / 8.5 × Laravel 12 / 13 and PHP 8.6 × Laravel 13, plus Pint and PHPStan (Larastan, level 8) jobs.
 
-[Unreleased]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.1.3...v0.2.0

@@ -20,8 +20,8 @@ class EmailCloak
     ) {}
 
     /**
-     * Render an obfuscated email link as HTML. The class is added to the
-     * configured one.
+     * Render an obfuscated email link as HTML. The class is added to
+     * `email-cloak`.
      *
      * @throws InvalidArgumentException when the address is not valid
      */
@@ -37,12 +37,11 @@ class EmailCloak
 
         $label = blank($label) ? null : $label;
         $level = strtolower($level ?: $this->config->get('email-cloak.level') ?: 'balanced');
-        $cssClass = $this->config->get('email-cloak.css_class', 'email-cloak');
         $href = $this->buildProxyUrl($email);
         $visible = $this->buildVisibleContent($email, $level, $label);
 
         $isScrambled = $level === 'paranoid' && $label === null;
-        $cssClasses = $cssClass.(blank($class) ? '' : " {$class}").($isScrambled ? ' email-cloak--scrambled' : '');
+        $cssClasses = 'email-cloak'.(blank($class) ? '' : " {$class}").($isScrambled ? ' email-cloak--scrambled' : '');
 
         $html = sprintf(
             '<a href="%s" class="%s"%s rel="nofollow noopener">%s</a>',
@@ -104,10 +103,6 @@ class EmailCloak
      */
     private function withoutHost(string $prefix): string
     {
-        if (preg_match('~^https?://~i', $prefix) === 1) {
-            return $prefix;
-        }
-
         $path = preg_replace('~^https?://[^/]*~i', '', $this->urls->to($prefix));
 
         return '/'.ltrim((string) $path, "\0..\x20/\\");

@@ -43,12 +43,6 @@ it('links to the root, not to the current page, when the route is the root', fun
     expect(proxyHref())->toBe('/');
 });
 
-it('keeps a route configured as a full url', function () {
-    config()->set('email-cloak.route_prefix', 'https://links.example.com/m');
-
-    expect(proxyHref())->toBe('https://links.example.com/m');
-});
-
 it('never lets the request turn the link into another host', function (string $uri, array $server) {
     $request = Request::create('http://localhost/page', server: $server);
     $request->server->set('REQUEST_URI', $uri);

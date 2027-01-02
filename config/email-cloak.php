@@ -28,21 +28,13 @@ return [
     | URI exposing the redirect endpoint. The encrypted token is passed in the
     | `?t=` query string.
     |
-    | Set `route_enabled` to false if your application registers the proxy
-    | itself (e.g. behind authentication or under a custom controller). Links
-    | always point to `route_prefix`: set it to the URI of your own route.
-    |
     | `route_middleware` is the full middleware list of the route. Add yours
     | but keep `throttle:email-cloak`: without it, the per-IP rate limit no
     | longer applies. The route is outside the `web` group and has no session,
     | so a session guard needs ['web', 'auth', 'throttle:email-cloak'].
     |
     */
-    'route_enabled' => (bool) env('EMAIL_CLOAK_ROUTE_ENABLED', true),
-
     'route_prefix' => env('EMAIL_CLOAK_ROUTE', '/m'),
-
-    'route_name' => env('EMAIL_CLOAK_ROUTE_NAME', 'email-cloak.mailto'),
 
     'route_middleware' => ['throttle:email-cloak'],
 
@@ -72,17 +64,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | CSS class applied to the link
-    |--------------------------------------------------------------------------
-    |
-    | Replaces `email-cloak`, whose rule wraps long addresses: use
-    | 'email-cloak my-class' to keep it.
-    |
-    */
-    'css_class' => env('EMAIL_CLOAK_CSS_CLASS', 'email-cloak'),
-
-    /*
-    |--------------------------------------------------------------------------
     | Special character verbalisation for aria-label
     |--------------------------------------------------------------------------
     |
@@ -105,11 +86,11 @@ return [
     |--------------------------------------------------------------------------
     |
     | Inserted around the @ in <span data-cloak-decoy> nodes, which the package
-    | stylesheet hides.
+    | stylesheet hides. Change it: a bot can learn the default one.
     | Included by scrapers doing raw strip_tags, ignored by browsers at render
     | time and at copy-paste.
     |
     */
-    'decoy' => env('EMAIL_CLOAK_DECOY', 'NOSPAM-REMOVE-THIS'),
+    'decoy' => 'NOSPAM-REMOVE-THIS',
 
 ];
