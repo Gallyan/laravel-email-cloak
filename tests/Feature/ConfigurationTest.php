@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Orsal\EmailCloak\EmailCloak;
@@ -213,4 +214,26 @@ it('does not replace characters inside an aria replacement', function () {
     config()->set('email-cloak.aria', ['@' => ' at-sign ', '-' => ' dash ']);
 
     expect(cloak('a-b@bar.tld'))->toContain('aria-label="a dash b at-sign bar.tld"');
+});
+
+it('logs an unknown level once, without the address', function () {
+    Log::spy();
+
+    cloak(level: 'balanced');
+    cloak(level: 'balanced');
+
+    Log::shouldHaveReceived('warning')
+        ->once()
+        ->withArgs(fn (string $message): bool => str_contains($message, 'balanced') && ! str_contains($message, 'foo'));
+});
+
+it('logs nothing when the level is known or unused', function () {
+    Log::spy();
+
+    cloak(level: 'low');
+    cloak(level: 'Medium');
+    cloak(level: 'high');
+    cloak(level: 'typo', label: 'Contact');
+
+    Log::shouldNotHaveReceived('warning');
 });

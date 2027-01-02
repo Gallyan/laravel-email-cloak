@@ -15,7 +15,8 @@ return [
     | - medium : low + display:none decoy spans around the @
     | - high   : low + DOM order scrambled via flex `order` (copy KO)
     |
-    | An unknown level renders as `low`, which needs no stylesheet.
+    | An unknown level logs a warning and renders as `low`, which needs no
+    | stylesheet.
     |
     */
     'level' => env('EMAIL_CLOAK_LEVEL', 'medium'),

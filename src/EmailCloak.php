@@ -6,6 +6,7 @@ namespace Orsal\EmailCloak;
 
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\Routing\UrlGenerator;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\HtmlString;
 use InvalidArgumentException;
 use Orsal\EmailCloak\Support\EmailEncoder;
@@ -13,6 +14,9 @@ use Orsal\EmailCloak\Support\MailtoToken;
 
 class EmailCloak
 {
+    /** @var array<string, true> */
+    private array $reportedLevels = [];
+
     public function __construct(
         private readonly ConfigRepository $config,
         private readonly MailtoToken $tokens,
@@ -122,8 +126,24 @@ class EmailCloak
         return match ($level) {
             'high' => $this->renderScrambled($email),
             'medium' => $this->renderWithDecoys($email),
-            default => EmailEncoder::toHtmlEntities($email),
+            'low' => EmailEncoder::toHtmlEntities($email),
+            default => $this->renderUnknownLevel($email, $level),
         };
+    }
+
+    /**
+     * A typo lowers the protection: log it, once per level to spare the logs of
+     * a page that lists many addresses.
+     */
+    private function renderUnknownLevel(string $email, string $level): string
+    {
+        if (! isset($this->reportedLevels[$level])) {
+            $this->reportedLevels[$level] = true;
+
+            Log::warning("Unknown email-cloak level [{$level}], rendered as [low].");
+        }
+
+        return EmailEncoder::toHtmlEntities($email);
     }
 
     /**

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- An unknown level, such as a typo or a name from before 0.5.0, logs a warning. It still renders as `low`.
+
 ## [0.5.0] - 2027-01-02
 
 ### Changed
@@ -15,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- `route_middleware`: the route has the rate limit as its only middleware. The package ignores this option if your published config file still has it.
+- `route_middleware`: the route has the rate limit as its only middleware. The package ignores this option if your published config file still has it. If you had added `auth` to it, the route no longer requires a login.
 
 ## [0.4.0] - 2027-01-02
 

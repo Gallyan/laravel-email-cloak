@@ -63,7 +63,7 @@ Validate your addresses with `email:filter`: Laravel's default `email` rule acce
 | `medium` *(default)* | `low`, plus hidden decoys around the `@` | ✅ in most browsers |
 | `high` | `low`, plus shuffled characters that CSS puts back in order | ❌ |
 
-An unknown level renders as `low`. `high` uses inline `style` attributes: if you have a strict Content-Security-Policy, allow `style-src-attr 'unsafe-inline'`.
+An unknown level renders as `low` and logs a warning. `high` uses inline `style` attributes: if you have a strict Content-Security-Policy, allow `style-src-attr 'unsafe-inline'`.
 
 A label protects the address better than `high`: the HTML then holds it only in encrypted form.
 
