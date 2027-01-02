@@ -114,4 +114,4 @@ The browser tests need an extra plugin and Chromium: the `browser` job of the [C
 
 ## License
 
-[MIT](LICENSE)
+Released under the [MIT License](LICENSE) by Guillaume Orsal. You can use it in commercial projects.
