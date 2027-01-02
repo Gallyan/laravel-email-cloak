@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Orsal\EmailCloak\EmailCloak;
@@ -47,3 +48,28 @@ it('keeps a route configured as a full url', function () {
 
     expect(proxyHref())->toBe('https://links.example.com/m');
 });
+
+it('never lets the request turn the link into another host', function (string $uri, array $server) {
+    $request = Request::create('http://localhost/page', server: $server);
+    $request->server->set('REQUEST_URI', $uri);
+    Request::setTrustedProxies(['127.0.0.1'], Request::HEADER_X_FORWARDED_PREFIX);
+    URL::setRequest($request);
+
+    try {
+        expect(proxyHref())->toMatch('~^/(?![/\\\\\s])[^\\\\\s]*$~');
+    } finally {
+        Request::setTrustedProxies([], -1);
+    }
+})->with([
+    'prefix with slashes' => ['/page', ['HTTP_X_FORWARDED_PREFIX' => '//evil.example']],
+    'prefix with a backslash' => ['/page', ['HTTP_X_FORWARDED_PREFIX' => '/\evil.example']],
+    'prefix with a tab' => ['/page', ['HTTP_X_FORWARDED_PREFIX' => "/\t/evil.example"]],
+    'uri with a backslash' => ['/\evil.example/index.php/page', ['SCRIPT_NAME' => '/index.php', 'SCRIPT_FILENAME' => '/var/www/index.php']],
+    'uri with slashes' => ['//evil.example/index.php/page', ['SCRIPT_NAME' => '/index.php', 'SCRIPT_FILENAME' => '/var/www/index.php']],
+]);
+
+it('cleans the start of the path by itself', function (string $start) {
+    URL::forceRootUrl("http://localhost{$start}evil.example");
+
+    expect(proxyHref())->toBe('/evil.example/m');
+})->with(['//', '/\\', '\\/', "/\t/", "/\n\\", "/\0/"]);

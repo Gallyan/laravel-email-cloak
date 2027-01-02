@@ -99,7 +99,8 @@ class EmailCloak
 
     /**
      * The host comes from the request: in a page cached for everyone, a forged
-     * one would send the other visitors to another site.
+     * one would send the other visitors to another site. Browsers read `/\` as
+     * `//` and skip control characters, hence the wide trim.
      */
     private function withoutHost(string $prefix): string
     {
@@ -109,7 +110,7 @@ class EmailCloak
 
         $path = preg_replace('~^https?://[^/]*~i', '', $this->urls->to($prefix));
 
-        return '/'.ltrim((string) $path, '/');
+        return '/'.ltrim((string) $path, "\0..\x20/\\");
     }
 
     /**
