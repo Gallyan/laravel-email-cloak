@@ -37,3 +37,13 @@ it('forwards the label prop to the underlying renderer', function () {
         ->toContain('>Write to us</a>')
         ->not->toContain('foo@bar.tld');
 });
+
+it('stays separated from the text on the next line', function () {
+    $html = Blade::render("<x-email-cloak::cloaked-email email=\"foo@bar.tld\" />\nor call us");
+
+    expect($html)->toMatch('#</a>\s+or call us$#');
+});
+
+it('renders nothing when the email attribute is missing', function () {
+    expect(trim(Blade::render('<x-email-cloak::cloaked-email />')))->toBe('');
+});

@@ -15,6 +15,8 @@ return [
     | - balanced  : light + display:none decoy spans around the @
     | - paranoid  : light + DOM order scrambled via flex `order` (copy KO)
     |
+    | An unknown level renders as `light`, which needs no stylesheet.
+    |
     */
     'level' => env('EMAIL_CLOAK_LEVEL', 'balanced'),
 
@@ -27,11 +29,13 @@ return [
     | `?t=` query string.
     |
     | Set `route_enabled` to false if your application registers the proxy
-    | itself (e.g. behind authentication or under a custom controller).
+    | itself (e.g. behind authentication or under a custom controller). Links
+    | always point to `route_prefix`: set it to the URI of your own route.
     |
     | `route_middleware` is the full middleware list of the route. Add yours
-    | (an auth guard, for instance) but keep `throttle:email-cloak`: without
-    | it, the per-IP rate limit no longer applies.
+    | but keep `throttle:email-cloak`: without it, the per-IP rate limit no
+    | longer applies. The route is outside the `web` group and has no session,
+    | so a session guard needs ['web', 'auth', 'throttle:email-cloak'].
     |
     */
     'route_enabled' => (bool) env('EMAIL_CLOAK_ROUTE_ENABLED', true),
@@ -47,7 +51,8 @@ return [
     | Encrypted token TTL (seconds)
     |--------------------------------------------------------------------------
     |
-    | After this duration, the proxy returns 410 Gone.
+    | After this duration, the proxy returns 410 Gone. It must exceed the
+    | longest time a page is cached, plus the time a visitor may keep it open.
     |
     */
     'ttl' => (int) env('EMAIL_CLOAK_TTL', 86400),
@@ -69,6 +74,10 @@ return [
     |--------------------------------------------------------------------------
     | CSS class applied to the link
     |--------------------------------------------------------------------------
+    |
+    | Replaces `email-cloak`, whose rule wraps long addresses: use
+    | 'email-cloak my-class' to keep it.
+    |
     */
     'css_class' => env('EMAIL_CLOAK_CSS_CLASS', 'email-cloak'),
 
@@ -95,7 +104,8 @@ return [
     | Poison text injected in decoy spans (balanced level)
     |--------------------------------------------------------------------------
     |
-    | Inserted between user and domain in <span style="display:none"> nodes.
+    | Inserted around the @ in <span data-cloak-decoy> nodes, which the package
+    | stylesheet hides.
     | Included by scrapers doing raw strip_tags, ignored by browsers at render
     | time and at copy-paste.
     |

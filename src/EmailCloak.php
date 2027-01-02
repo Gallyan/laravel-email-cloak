@@ -30,7 +30,8 @@ class EmailCloak
             throw new InvalidArgumentException('EmailCloak::render() expects a valid email address.');
         }
 
-        $level = $level ?? $this->config->get('email-cloak.level', 'light');
+        $label = blank($label) ? null : $label;
+        $level = strtolower($level ?: $this->config->get('email-cloak.level') ?: 'balanced');
         $cssClass = $this->config->get('email-cloak.css_class', 'email-cloak');
         $href = $this->buildProxyUrl($email);
         $visible = $this->buildVisibleContent($email, $level, $label);
@@ -42,7 +43,7 @@ class EmailCloak
             '<a href="%s" class="%s"%s rel="nofollow noopener">%s</a>',
             e($href),
             e($cssClasses),
-            $label === null ? $this->buildAriaAttribute($email) : '',
+            $label === null ? $this->buildAddressAttributes($email) : '',
             $visible
         );
 
@@ -51,22 +52,28 @@ class EmailCloak
 
     /**
      * Same as render(), but one bad stored address must not take a whole page
-     * down: it is shown as encoded text, without a link.
+     * down: the label, or else the encoded address, is shown without a link.
      */
-    public function renderOrText(string $email, ?string $level = null, ?string $label = null): HtmlString
+    public function renderOrText(?string $email, ?string $level = null, ?string $label = null): HtmlString
     {
+        $email ??= '';
+
         try {
             return $this->render($email, $level, $label);
         } catch (InvalidArgumentException) {
-            return new HtmlString($label === null ? EmailEncoder::toHtmlEntities($email) : e($label));
+            return new HtmlString(blank($label) ? EmailEncoder::toHtmlEntities($email) : e($label));
         }
     }
 
-    private function buildAriaAttribute(string $email): string
+    /**
+     * An address reads left to right, even on a right-to-left page. The `@` is
+     * always verbalised, whatever the configured map.
+     */
+    private function buildAddressAttributes(string $email): string
     {
-        $aria = EmailEncoder::toAriaLabel($email, $this->config->get('email-cloak.aria', []));
+        $map = $this->config->get('email-cloak.aria', []) + ['@' => ' at '];
 
-        return ' aria-label="'.e($aria).'"';
+        return ' dir="ltr" aria-label="'.e(EmailEncoder::toAriaLabel($email, $map)).'"';
     }
 
     /**
@@ -74,7 +81,7 @@ class EmailCloak
      */
     private function buildProxyUrl(string $email): string
     {
-        $expiresAt = time() + (int) $this->config->get('email-cloak.ttl', 86400);
+        $expiresAt = now()->getTimestamp() + (int) $this->config->get('email-cloak.ttl', 86400);
         $token = $this->tokens->issue($email, $expiresAt);
         $prefix = (string) $this->config->get('email-cloak.route_prefix', '/m');
 

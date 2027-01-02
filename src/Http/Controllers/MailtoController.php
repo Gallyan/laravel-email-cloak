@@ -26,7 +26,7 @@ class MailtoController
             abort(404);
         }
 
-        if ($payload['exp'] < time()) {
+        if ($payload['exp'] < now()->getTimestamp()) {
             abort(410);
         }
 

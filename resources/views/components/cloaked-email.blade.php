@@ -1,5 +1,5 @@
 @props([
-    'email',
+    'email' => null,
     'level' => null,
     'label' => null,
 ])

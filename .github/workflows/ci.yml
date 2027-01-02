@@ -5,6 +5,11 @@ on:
         branches: [main]
     pull_request:
         branches: [main]
+    schedule:
+        - cron: '0 6 * * 1'
+
+permissions:
+    contents: read
 
 jobs:
     tests:
@@ -53,6 +58,70 @@ jobs:
 
             - name: Run Pest
               run: vendor/bin/pest
+
+    lowest-dependencies:
+        runs-on: ubuntu-latest
+
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - laravel: '12.*'
+                      testbench: '10.*'
+                    - laravel: '13.*'
+                      testbench: '11.*'
+
+        name: Lowest versions - Laravel ${{ matrix.laravel }}
+
+        steps:
+            - uses: actions/checkout@v5
+
+            - name: Setup PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  extensions: mbstring, intl
+                  coverage: none
+
+            - name: Drop dev tools unused in CI
+              run: composer remove --dev laravel/pao --no-update
+
+            - name: Install the lowest versions without a known vulnerability
+              run: |
+                  composer require "illuminate/contracts:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
+                  composer update --prefer-lowest --prefer-stable --prefer-dist --no-interaction --no-progress
+
+            - name: Run Pest
+              run: vendor/bin/pest
+
+    browser:
+        runs-on: ubuntu-latest
+        name: Browser
+
+        steps:
+            - uses: actions/checkout@v5
+
+            - name: Setup PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.5'
+                  extensions: mbstring, intl, sockets
+                  coverage: none
+
+            - name: Install dependencies
+              run: |
+                  composer remove --dev laravel/pao --no-update
+                  composer require --dev "pestphp/pest-plugin-browser:^5.1" --no-interaction --no-update
+                  composer update --prefer-dist --no-interaction --no-progress
+
+            # Pinned: the plugin drives Playwright through its private protocol
+            - name: Install Chromium
+              run: |
+                  npm install --no-save playwright@1.65.1
+                  npx playwright install --with-deps --only-shell chromium
+
+            - name: Run the browser tests
+              run: vendor/bin/pest --testsuite=Browser
 
     code-style:
         runs-on: ubuntu-latest

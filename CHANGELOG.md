@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3] - 2027-01-02
+
+After updating, run `php artisan vendor:publish --tag=email-cloak-assets --force`: the stylesheet changed. If you published the views, compare them with the new component.
+
+### Fixed
+
+- A null address no longer breaks the page in the directive, the component and `renderOrText()`.
+- Address links read left to right on right-to-left pages: `paranoid` showed them reversed.
+- An `aria` map without `@` no longer leaves the literal address in the `aria-label`.
+- A blank label shows the address instead of a link without text.
+- Labels wrap between words on narrow screens instead of inside them.
+- Invalid UTF-8 bytes in a refused address no longer swallow the characters around them.
+
+### Changed
+
+- The level is case-insensitive, and an empty one means `balanced`, the documented default.
+- Link expiry follows Laravel's clock, so you can test it with `travel()`.
+
+### Documentation
+
+- Component and punctuation, session guards on the proxy route, custom proxy route, trusted proxies, page caching, strict CSP, emails, upgrades, PHP 8.6.
+- Security policy in `SECURITY.md`.
+
 ## [0.1.2] - 2027-01-01
 
 ### Changed
@@ -19,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Composer package renamed to `orsal/laravel-email-cloak`, repository moved to `Gallyan/laravel-email-cloak`.
 
-## [0.1.0] - 2027-01-01
+## 0.1.0 - 2027-01-01
 
 ### Added
 
@@ -33,3 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Publishable config (`email-cloak-config`), CSS (`email-cloak-assets`) and views (`email-cloak-views`).
 - Test suite (Pest 4 / 5 + Orchestra Testbench): unit, feature and integration tests asserting that no literal email or `@` character is leaked at any level.
 - CI matrix: PHP 8.4 / 8.5 × Laravel 12 / 13 and PHP 8.6 × Laravel 13, plus Pint and PHPStan (Larastan, level 8) jobs.
+
+[Unreleased]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/Gallyan/laravel-email-cloak/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/Gallyan/laravel-email-cloak/releases/tag/v0.1.1

@@ -147,3 +147,17 @@ it('hides decoys whatever the configured css class', function () {
 
     expect($css)->toMatch('/^\[data-cloak-decoy\] \{\s+display: none;/m');
 });
+
+it('renders nothing but the label when the address is null', function (string $template) {
+    expect(trim(Blade::render($template, ['email' => null, 'label' => null])))->toBe('')
+        ->and(trim(Blade::render($template, ['email' => null, 'label' => 'Write'])))->toBe('Write');
+})->with([
+    'directive' => '@cloakedEmail($email, null, $label)',
+    'component' => '<x-email-cloak::cloaked-email :email="$email" :label="$label" />',
+]);
+
+it('shows a refused address when the label is blank', function () {
+    $html = Blade::render('@cloakedEmail($email, null, "")', ['email' => 'user@localhost']);
+
+    expect(html_entity_decode($html))->toBe('user@localhost');
+});

@@ -71,3 +71,9 @@ it('handles a custom French aria-label map without altering the address', functi
         ->toContain('aria-label="contact arobase example point com"')
         ->not->toContain('contact@example.com');
 });
+
+it('replaces invalid UTF-8 bytes without losing the rest of the address', function () {
+    $html = app(EmailCloak::class)->renderOrText("caf\xE9@b.com")->toHtml();
+
+    expect(html_entity_decode($html))->toBe('caf?@b.com');
+});

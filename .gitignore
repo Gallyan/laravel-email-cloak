@@ -7,3 +7,5 @@ email-shield-brief.md
 .idea
 .vscode
 .DS_Store
+/node_modules
+/tests/Browser/Screenshots

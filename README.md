@@ -43,6 +43,20 @@ Then include the stylesheet in your layout:
 > **⚠ The CSS is required for the `balanced` (default) and `paranoid` levels.**
 > Without it, `balanced` shows the `NOSPAM-REMOVE-THIS` decoys on screen and `paranoid` shows the characters in random order.
 > If you only use `light`, you can skip the stylesheet and `--tag=email-cloak-assets`.
+>
+> `paranoid` also uses inline `style` attributes. If your Content-Security-Policy blocks them, the characters stay in random order: allow `style-src-attr 'unsafe-inline'` or use `balanced`.
+
+Laravel 12 does not support PHP 8.6 yet, although Composer lets you install them together. Use Laravel 13 with PHP 8.6.
+
+### Upgrading
+
+Laravel does not overwrite the files you published. After an update, refresh the stylesheet:
+
+```bash
+php artisan vendor:publish --tag=email-cloak-assets --force
+```
+
+Compare your published config and views with the new ones by hand. The [changelog](CHANGELOG.md) says when they change.
 
 ## Usage
 
@@ -66,6 +80,8 @@ With a custom label (the address never appears in the rendered HTML, not even ve
 <x-email-cloak::cloaked-email :email="$user->email" level="light" label="Contact us" />
 ```
 
+The component leaves a space after the link. Use the directive when punctuation follows.
+
 ### Injectable service
 
 ```php
@@ -79,9 +95,9 @@ public function show(EmailCloak $cloak)
 }
 ```
 
-`render()` throws an `InvalidArgumentException` when the address is not valid. The directive and the component show it as encoded text without a link instead, so one bad stored value cannot break a whole page. Call `renderOrText()` to get the same behaviour from the service.
+`render()` throws an `InvalidArgumentException` when the address is not valid. The directive and the component show it as encoded text without a link instead, so one bad stored value cannot break a whole page. With a label, they show only the label; for an empty address, they show nothing. Call `renderOrText()` to get the same behaviour from the service.
 
-Laravel's default `email` rule accepts addresses that this package refuses, such as `user@localhost`. Validate with `email:filter` to apply the same check.
+Laravel's default `email` rule accepts addresses that this package refuses, such as `user@localhost`. Validate with `email:filter` to apply the same check. Give accented domains in punycode (`info@xn--mnchen-3ya.de`).
 
 ## How it works
 
@@ -89,7 +105,7 @@ Laravel's default `email` rule accepts addresses that this package refuses, such
 |---|---|
 | **Decimal HTML entities** | `contact@example.com` becomes `&#99;&#111;&#110;…` in the source. A regex such as `/[\w.]+@[\w.]+/` finds nothing in it, and the browser displays the text as usual. |
 | **Encrypted proxy route** | `href` points to `/m?t={token}` instead of `mailto:`. The token is encrypted with your application key, expires after 24 hours by default and needs no database. It carries a purpose marker that the proxy checks. |
-| **Rate limit** | Laravel's RateLimiter caps the proxy route at 10 requests per minute and per IP by default. Raise it if many of your visitors share one IP. |
+| **Rate limit** | Laravel's RateLimiter caps the proxy route at 10 requests per minute and per IP by default. Raise it if many of your visitors share one IP. Behind a load balancer or a CDN, configure Laravel's [trusted proxies](https://laravel.com/docs/requests#configuring-trusted-proxies) first, otherwise all visitors count as one IP. |
 | **Verbalised `aria-label`** | Screen readers announce "contact at example dot com". A bot that looks for this wording can rebuild the address. Pass a label to leave it out. |
 | **`X-Robots-Tag: noindex, nofollow`** | Asks search engines not to index the proxy route. |
 | **Server-side validation** | The proxy checks the address with `FILTER_VALIDATE_EMAIL` and the expiry date before it redirects. It percent-encodes the address, which therefore cannot add recipients, a subject or a body. |
@@ -102,7 +118,9 @@ Set the default level in `config/email-cloak.php`, or pass one per call.
 |---|---|---|---|
 | `light` | ✅ | ✅ clean | Low: entities and proxy |
 | `balanced` *(default)* | ✅ | ✅ most browsers leave the decoys out | Medium: `light`, plus `display:none` decoys around the `@` |
-| `paranoid` | ✅ | ❌ scrambled | Higher: `light`, plus characters shuffled in the HTML and put back in order by CSS |
+| `paranoid` | ⚠ whole address only | ❌ scrambled | Higher: `light`, plus characters shuffled in the HTML and put back in order by CSS |
+
+An unknown level renders as `light`.
 
 Per-call override:
 
@@ -125,20 +143,46 @@ EMAIL_CLOAK_CSS_CLASS=email-cloak
 EMAIL_CLOAK_DECOY=NOSPAM-REMOVE-THIS
 ```
 
-Set `EMAIL_CLOAK_ROUTE_ENABLED=false` if your application registers the proxy
-itself (custom controller, authenticated guard, etc.). The published
-`config/email-cloak.php` also exposes `route_middleware`, the full middleware
-list of the route. Add yours (auth, custom guards) but keep
-`throttle:email-cloak`: without it, the per-IP rate limit no longer applies.
+The published `config/email-cloak.php` also exposes `route_middleware`, the full
+middleware list of the route. Add yours but keep `throttle:email-cloak`: without
+it, the per-IP rate limit no longer applies. The route is outside the `web` group
+and has no session, so a session guard needs all three:
+
+```php
+'route_middleware' => ['web', 'auth', 'throttle:email-cloak'],
+```
+
+To register the proxy yourself, set `EMAIL_CLOAK_ROUTE_ENABLED=false`. Links
+always point to `EMAIL_CLOAK_ROUTE`, so set it to the URI of your own route, here
+`/contact-link`:
+
+```php
+use Orsal\EmailCloak\Http\Controllers\MailtoController;
+
+Route::get('/contact-link', MailtoController::class)->middleware('throttle:email-cloak');
+```
 
 For non-English sites, override the `aria` map in the published
-`config/email-cloak.php` (e.g. `' arobase '`, `' point '` for French).
+`config/email-cloak.php` (e.g. `' arobase '`, `' point '` for French). The map is
+read at each render, so a multilingual site can set it along with the locale:
+
+```php
+config(['email-cloak.aria' => ['@' => ' arobase ', '.' => ' point ']]);
+```
+
+### Caching and expiry
+
+`EMAIL_CLOAK_TTL` must exceed the longest time a page is cached, plus the time a
+visitor may keep it open. An expired link answers 410: add
+`resources/views/errors/410.blade.php` to ask visitors to reload the page.
 
 ## Limits
 
 A bot that renders the page like a browser (headless Chromium, for example) can read the address, because your visitors can. So can a bot written to decode HTML entities or the `aria-label` wording.
 
 The package targets the simpler scrapers, which search raw HTML for addresses and `mailto:` links. To keep the address out of the HTML altogether, pass a label: a bot then has to follow the rate-limited link to get it.
+
+Do not use the package in emails: they do not load the stylesheet, so the decoys show, and the link expires. Write a plain `mailto:` link instead.
 
 ## Testing
 
